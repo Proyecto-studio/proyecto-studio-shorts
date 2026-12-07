@@ -18,16 +18,17 @@ jobs:
           echo "=== Archivos clave encontrados ==="
           find plantillas-repo -maxdepth 3
 
-      - name: Generar video vertical de prueba (Short 9:16)
+      - name: Instalar FFmpeg y generar video de prueba
         run: |
-          ffmpeg -f lavfi -i color=c=0x111827:s=1080x1920:d=8 -vf "drawtext=text='Proyecto Studio Shorts':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=(h-text_h)/2-60,drawtext=text='Prueba de pipeline exitosa':fontcolor=0x38bdf8:fontsize=42:x=(w-text_w)/2:y=(h-text_h)/2+40" -c:v libx264 -pix_fmt yuv420p -r 30 short_prueba.mp4
+          sudo apt-get update -y && sudo apt-get install -y ffmpeg
+          ffmpeg -y -f lavfi -i color=c=0x111827:s=1080x1920:d=8 -vf "drawtext=text='Proyecto Studio Shorts':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=(h-text_h)/2-60,drawtext=text='Prueba de pipeline exitosa':fontcolor=0x38bdf8:fontsize=42:x=(w-text_w)/2:y=(h-text_h)/2+40" -c:v libx264 -pix_fmt yuv420p -r 30 short_prueba.mp4
 
       - name: Enviar video a Telegram para aprobacion
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          curl -s -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
             -F chat_id="${CHAT_ID}" \
             -F video="@short_prueba.mp4" \
-            -F caption="🎬 Video de prueba generado en GitHub Actions. Responde si se ve bien."
+            -F caption="Video de prueba generado en GitHub Actions."
