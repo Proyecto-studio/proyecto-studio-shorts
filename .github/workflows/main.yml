@@ -1,34 +1,58 @@
-name: Prueba Video y Telegram
+name: Render Prueba Remotion 3D
 
 on:
   workflow_dispatch:
 
 jobs:
-  generar-y-enviar:
+  render-alejandro:
     runs-on: ubuntu-latest
     steps:
-      - name: Clonar repositorio de plantillas
+      - name: Clonar fork de plantillas
         uses: actions/checkout@v4
         with:
           repository: Proyecto-studio/shorts-animados-claude
-          path: plantillas-repo
+          path: fork
 
-      - name: Listar estructura real del fork
+      - name: Preparar entorno Node y dependencias de Remotion
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Armar proyecto base de Remotion
         run: |
-          echo "=== Archivos clave encontrados ==="
-          find plantillas-repo -maxdepth 3
+          mkdir -p render-app/src/videos/alejandro render-app/out
+          cp fork/plantillas/alejandro/package_ejemplo.json render-app/package.json
+          cp fork/plantillas/scripts/sandbox_index_example.tsx render-app/src/index.ts
+          cp fork/plantillas/alejandro/Root_ejemplo.tsx render-app/src/Root.tsx
+          cp -r fork/plantillas/alejandro/* render-app/src/videos/alejandro/
+          echo "=== Archivos dentro de plantillas/alejandro ==="
+          ls -la fork/plantillas/alejandro/
+          echo "=== Contenido de Root_ejemplo.tsx ==="
+          cat fork/plantillas/alejandro/Root_ejemplo.tsx
 
-      - name: Instalar FFmpeg y generar video de prueba
+      - name: Instalar paquetes de Remotion y Three.js
+        working-directory: render-app
+        run: npm install --legacy-peer-deps
+
+      - name: Intentar render de prueba (primeros 60 cuadros)
+        id: render
+        continue-on-error: true
+        working-directory: render-app
         run: |
-          sudo apt-get update -y && sudo apt-get install -y ffmpeg
-          ffmpeg -y -f lavfi -i color=c=0x111827:s=1080x1920:d=8 -vf "drawtext=text='Proyecto Studio Shorts':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=(h-text_h)/2-60,drawtext=text='Prueba de pipeline exitosa':fontcolor=0x38bdf8:fontsize=42:x=(w-text_w)/2:y=(h-text_h)/2+40" -c:v libx264 -pix_fmt yuv420p -r 30 short_prueba.mp4
+          npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-60 --codec h264 --crf 20 --gl=angle
 
-      - name: Enviar video a Telegram para aprobacion
+      - name: Enviar resultado o diagnostico a Telegram
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
-            -F chat_id="${CHAT_ID}" \
-            -F video="@short_prueba.mp4" \
-            -F caption="Video de prueba generado en GitHub Actions."
+          if [ -f "render-app/out/alejandro_prueba.mp4" ]; then
+            curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+              -F chat_id="${CHAT_ID}" \
+              -F video="@render-app/out/alejandro_prueba.mp4" \
+              -F caption="🎬 Render 3D de prueba (Alejandro - 2 seg) generado con Remotion + Three.js."
+          else
+            curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+              -F chat_id="${CHAT_ID}" \
+              -F text="⚠️ El entorno Node se instaló bien, pero falta ajustar una ruta de importación en Root.tsx o index.ts. Revisa el log de Actions."
+          fi
