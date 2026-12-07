@@ -22,19 +22,19 @@ jobs:
         run: |
           mkdir -p render-app/src/videos/alejandro render-app/out
           cp fork/plantillas/alejandro/package_ejemplo.json render-app/package.json
-          cp fork/plantillas/scripts/sandbox_index_example.tsx render-app/src/index.ts
+          cat << 'EOF' > render-app/src/index.ts
+          import { registerRoot } from "remotion";
+          import { Root } from "./Root";
+          registerRoot(Root);
+          EOF
           cp fork/plantillas/alejandro/Root_ejemplo.tsx render-app/src/Root.tsx
           cp -r fork/plantillas/alejandro/* render-app/src/videos/alejandro/
-          echo "=== Archivos dentro de plantillas/alejandro ==="
-          ls -la fork/plantillas/alejandro/
-          echo "=== Contenido de Root_ejemplo.tsx ==="
-          cat fork/plantillas/alejandro/Root_ejemplo.tsx
 
       - name: Instalar paquetes de Remotion y Three.js
         working-directory: render-app
         run: npm install --legacy-peer-deps
 
-      - name: Intentar render de prueba (primeros 60 cuadros)
+      - name: Render de prueba (primeros 60 cuadros)
         id: render
         continue-on-error: true
         working-directory: render-app
@@ -54,5 +54,5 @@ jobs:
           else
             curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
               -F chat_id="${CHAT_ID}" \
-              -F text="⚠️ El entorno Node se instaló bien, pero falta ajustar una ruta de importación en Root.tsx o index.ts. Revisa el log de Actions."
+              -F text="⚠️ Aún hay un error al compilar o renderizar Alejandro. Revisa el paso de render en GitHub Actions."
           fi
