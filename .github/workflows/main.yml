@@ -30,12 +30,13 @@ jobs:
         working-directory: render-app
         run: npm install --legacy-peer-deps
 
-      - name: Render de prueba (primeros 60 cuadros)
+      - name: Render de prueba (primeros 15 cuadros con timeout amplio)
         id: render
         continue-on-error: true
         working-directory: render-app
         run: |
-npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-15 --codec h264 --crf 20 --gl=swangle --timeout=180000 > render.log 2>&1 || true          echo "=== ULTIMAS 45 LINEAS DE RENDER.LOG ==="
+          npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-15 --codec h264 --crf 20 --gl=swangle --timeout=180000 > render.log 2>&1 || true
+          echo "=== ULTIMAS 45 LINEAS DE RENDER.LOG ==="
           tail -n 45 render.log || true
 
       - name: Enviar resultado o diagnostico a Telegram
@@ -47,9 +48,9 @@ npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-1
             curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
               -F chat_id="${CHAT_ID}" \
               -F video="@render-app/out/alejandro_prueba.mp4" \
-              -F caption="Render 3D de prueba (Alejandro - 2 seg) generado con Remotion." || true
+              -F caption="Render 3D de prueba (Alejandro) generado con Remotion." || true
           else
-            MSG=$(grep -iE "error|failed|cannot|undefined|webgl" render-app/render.log | head -n 8 | tr '\n' ' ' | cut -c 1-800)
+            MSG=$(grep -iE "error|failed|cannot|undefined|webgl|timeout" render-app/render.log | head -n 8 | tr '\n' ' ' | cut -c 1-800)
             [ -z "$MSG" ] && MSG=$(tail -n 25 render-app/render.log | head -n 10 | tr '\n' ' ' | cut -c 1-800)
             curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
               -d chat_id="${CHAT_ID}" \
