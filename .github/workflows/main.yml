@@ -20,11 +20,17 @@ jobs:
 
       - name: Armar proyecto base de Remotion
         run: |
-          mkdir -p render-app/src/videos/alejandro render-app/out
+          mkdir -p render-app/src/videos/alejandro render-app/out render-app/public/voz
           cp fork/plantillas/alejandro/package_ejemplo.json render-app/package.json
           printf 'import { registerRoot } from "remotion";\nimport { Root } from "./Root";\nregisterRoot(Root);\n' > render-app/src/index.ts
           cp fork/plantillas/alejandro/Root_ejemplo.tsx render-app/src/Root.tsx
           cp -r fork/plantillas/alejandro/* render-app/src/videos/alejandro/
+          WAV_EXISTENTE=$(find fork -name "*.wav" | head -n 1)
+          if [ -n "$WAV_EXISTENTE" ]; then
+            cp "$WAV_EXISTENTE" render-app/public/voz/voz2_final.wav
+          else
+            ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 10 render-app/public/voz/voz2_final.wav
+          fi
 
       - name: Instalar paquetes de Remotion y Three.js
         working-directory: render-app
