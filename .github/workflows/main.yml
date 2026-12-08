@@ -29,7 +29,7 @@ jobs:
           if [ -n "$WAV_EXISTENTE" ]; then
             cp "$WAV_EXISTENTE" render-app/public/voz/voz2_final.wav
           else
-            ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 10 render-app/public/voz/voz2_final.wav
+            python3 -c "import wave; w=wave.open('render-app/public/voz/voz2_final.wav','w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(b'\x00\x00'*44100*10); w.close()"
           fi
 
       - name: Instalar paquetes de Remotion y Three.js
