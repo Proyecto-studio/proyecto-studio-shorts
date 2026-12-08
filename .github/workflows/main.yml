@@ -39,7 +39,7 @@ jobs:
         continue-on-error: true
         working-directory: render-app
         run: |
-          npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-60 --codec h264 --crf 20 --gl=angle
+          npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-60 --codec h264 --crf 20 --gl=angle 2>&1 | tee render.log
 
       - name: Enviar resultado o diagnostico a Telegram
         env:
@@ -52,7 +52,9 @@ jobs:
               -F video="@render-app/out/alejandro_prueba.mp4" \
               -F caption="🎬 Render 3D de prueba (Alejandro - 2 seg) generado con Remotion + Three.js."
           else
+            ERR_TAIL=$(tail -n 20 render-app/render.log 2>/dev/null || echo "No se generó render.log")
             curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
               -F chat_id="${CHAT_ID}" \
-              -F text="⚠️ Aún hay un error al compilar o renderizar Alejandro. Revisa el paso de render en GitHub Actions."
+              --data-urlencode "text=⚠️ Error en render:
+$ERR_TAIL"
           fi
