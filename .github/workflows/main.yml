@@ -35,8 +35,7 @@ jobs:
         continue-on-error: true
         working-directory: render-app
         run: |
-          npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-60 --codec h264 --crf 20 --gl=swangle > render.log 2>&1 || true
-          echo "=== ULTIMAS 45 LINEAS DE RENDER.LOG ==="
+npx remotion render src/index.ts Alejandro out/alejandro_prueba.mp4 --frames=0-15 --codec h264 --crf 20 --gl=swangle --timeout=180000 > render.log 2>&1 || true          echo "=== ULTIMAS 45 LINEAS DE RENDER.LOG ==="
           tail -n 45 render.log || true
 
       - name: Enviar resultado o diagnostico a Telegram
