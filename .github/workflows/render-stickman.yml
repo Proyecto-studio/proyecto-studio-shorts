@@ -2,11 +2,20 @@ name: Render Stickman y enviar a Telegram
 
 on:
   workflow_dispatch:
+    inputs:
+      composition:
+        description: "Composición a renderizar"
+        required: true
+        default: "stickman-cartoon"
+        type: choice
+        options:
+          - stickman-cartoon
+          - stickman-fondo-3d
 
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Clonar repositorio
         uses: actions/checkout@v4
@@ -21,7 +30,7 @@ jobs:
         run: npm ci || npm install
 
       - name: Renderizar video (swangle = sin GPU)
-        run: npx remotion render src/index.ts stickman-fondo-3d out/video.mp4 --codec h264 --crf 24 --gl=swangle
+        run: npx remotion render src/index.ts "${{ github.event.inputs.composition }}" out/video.mp4 --codec h264 --crf 24 --gl=swangle
 
       - name: Enviar a Telegram
         env:
@@ -31,10 +40,10 @@ jobs:
           curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
             -F chat_id="${CHAT_ID}" \
             -F video="@out/video.mp4" \
-            -F caption="Stickman 2D + fondo 3D"
+            -F caption="${{ github.event.inputs.composition }}"
 
       - name: Subir video como artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: video-stickman
+          name: video
           path: out/video.mp4
