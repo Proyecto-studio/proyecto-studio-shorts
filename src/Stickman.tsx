@@ -1,4 +1,4 @@
-import { useCurrentFrame, interpolate, style } from "remotion";
+import { useCurrentFrame, interpolate } from "remotion";
 
 const COLOR = "#22d3ee"; // color cian del stickman
 const GROSOR = 6;
@@ -62,7 +62,7 @@ export const Stickman = () => {
 
   return (
     <svg
-      style={style({
+      style={{
         position: "absolute",
         bottom: 120,
         left: "50%",
@@ -70,7 +70,7 @@ export const Stickman = () => {
         width: 140,
         height: 220,
         filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.5))",
-      })}
+      }}
       viewBox="0 0 140 260"
     >
       {/* Cabeza */}

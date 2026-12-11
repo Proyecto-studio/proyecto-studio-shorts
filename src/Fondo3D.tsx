@@ -1,7 +1,6 @@
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { useVideoConfig } from "remotion";
 
 /**
  * Objeto central que gira lentamente (planeta/cristal).
@@ -52,21 +51,23 @@ function Anillo() {
  * Puntitos de estrellas de fondo estáticas.
  */
 function Estrellas() {
-  const puntos = [];
-  for (let i = 0; i < 150; i++) {
-    puntos.push([
-      (Math.random() - 0.5) * 20,
-      (Math.random() - 0.5) * 20,
-      (Math.random() - 0.5) * 20,
-    ]);
-  }
+  const geometry = useMemo(() => {
+    const puntos: number[] = [];
+    for (let i = 0; i < 150; i++) {
+      puntos.push(
+        (Math.random() - 0.5) * 20,
+        (Math.random() - 0.5) * 20,
+        (Math.random() - 0.5) * 20
+      );
+    }
 
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.Float32BufferAttribute(puntos.flat(), 3));
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(puntos, 3));
+    return geo;
+  }, []);
 
   return (
-    <points>
-      {geometry}
+    <points geometry={geometry}>
       <pointsMaterial color="#94a3b8" size={0.06} transparent opacity={0.8} sizeAttenuation={false} />
     </points>
   );
@@ -77,8 +78,6 @@ function Estrellas() {
  * Remotion lo inserta como un elemento HTML dentro del frame del video.
  */
 export const Fondo3D = () => {
-  const { width, height } = useVideoConfig();
-
   return (
     <div
       style={{
