@@ -6,9 +6,10 @@ on:
       composition:
         description: "Composición a renderizar"
         required: true
-        default: "stickman-cartoon"
+        default: "stickman-3d"
         type: choice
         options:
+          - stickman-3d
           - stickman-cartoon
           - stickman-fondo-3d
 

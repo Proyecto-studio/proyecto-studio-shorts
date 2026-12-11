@@ -1,6 +1,7 @@
 import { Composition } from "remotion";
 import { Video } from "./Video";
 import { VideoCartoon } from "./VideoCartoon";
+import { VideoStickman3D } from "./VideoStickman3D";
 
 // Componente raíz de Remotion.
 // Cada <Composition> es un video independiente que puedes renderizar por separado.
@@ -22,6 +23,16 @@ export const RootComponent = () => {
         id="stickman-cartoon"
         component={VideoCartoon}
         durationInFrames={150} // 5 segundos a 30 fps
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+
+      {/* Stickman 2D delgado + calle 3D nocturna (estilo Fannquis) */}
+      <Composition
+        id="stickman-3d"
+        component={VideoStickman3D}
+        durationInFrames={150}
         fps={30}
         width={1080}
         height={1920}
