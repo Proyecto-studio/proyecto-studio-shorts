@@ -1,0 +1,95 @@
+name: Render Short Paralelo con Audio
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-bloque:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: 1
+            frames: "0-74"
+          - part: 2
+            frames: "75-149"
+          - part: 3
+            frames: "150-224"
+          - part: 4
+            frames: "225-299"
+    steps:
+      - name: Clonar fork de plantillas
+        uses: actions/checkout@v4
+        with:
+          repository: Proyecto-studio/shorts-animados-claude
+          path: fork
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Armar proyecto y audio base
+        run: |
+          mkdir -p render-app/src/videos/alejandro render-app/out render-app/public/voz
+          cp fork/plantillas/alejandro/package_ejemplo.json render-app/package.json
+          printf 'import { registerRoot } from "remotion";\nimport { Root } from "./Root";\nregisterRoot(Root);\n' > render-app/src/index.ts
+          cp fork/plantillas/alejandro/Root_ejemplo.tsx render-app/src/Root.tsx
+          cp -r fork/plantillas/alejandro/* render-app/src/videos/alejandro/
+          WAV_EXISTENTE=$(find fork -name "*.wav" | head -n 1)
+          if [ -n "$WAV_EXISTENTE" ]; then
+            cp "$WAV_EXISTENTE" render-app/public/voz/voz2_final.wav
+          else
+            python3 -c "import wave, math, struct; w=wave.open('render-app/public/voz/voz2_final.wav','w'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); frames=b''.join(struct.pack('<h', int(1200*math.sin(2*math.pi*440*i/44100))) for i in range(44100*15)); w.writeframes(frames); w.close()"
+          fi
+
+      - name: Instalar dependencias
+        working-directory: render-app
+        run: npm install --legacy-peer-deps
+
+      - name: Renderizar bloque ${{ matrix.part }}
+        working-directory: render-app
+        run: |
+          npx remotion render src/index.ts Alejandro out/part_${{ matrix.part }}.mp4 --frames=${{ matrix.frames }} --codec h264 --crf 24 --concurrency=1 --gl=swangle --timeout=180000
+
+      - name: Subir bloque
+        uses: actions/upload-artifact@v4
+        with:
+          name: bloque-${{ matrix.part }}
+          path: render-app/out/part_${{ matrix.part }}.mp4
+
+  unir-y-enviar:
+    needs: render-bloque
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar bloques disponibles
+        uses: actions/download-artifact@v4
+        with:
+          path: bloques
+          pattern: bloque-*
+
+      - name: Unir bloques generados con audio AAC
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          : > bloques/lista.txt
+          for d in bloques/bloque-*; do
+            f=$(find "$d" -name "*.mp4" | head -n 1)
+            if [ -n "$f" ]; then
+              printf "file '%s'\n" "$(realpath "$f")" >> bloques/lista.txt
+            fi
+          done
+          ffmpeg -y -f concat -safe 0 -i bloques/lista.txt -c:v copy -c:a aac -b:a 128k short_prueba.mp4
+          ls -lh short_prueba.mp4
+
+      - name: Enviar a Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+            -F chat_id="${CHAT_ID}" \
+            -F video="@short_prueba.mp4" \
+            -F caption="Prueba paralela con audio - Alejandro"
