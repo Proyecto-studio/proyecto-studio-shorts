@@ -1,0 +1,40 @@
+name: Render Stickman y enviar a Telegram
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci || npm install
+
+      - name: Renderizar video (swangle = sin GPU)
+        run: npx remotion render src/index.ts stickman-fondo-3d out/video.mp4 --codec h264 --crf 24 --gl=swangle
+
+      - name: Enviar a Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -sS -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+            -F chat_id="${CHAT_ID}" \
+            -F video="@out/video.mp4" \
+            -F caption="Stickman 2D + fondo 3D"
+
+      - name: Subir video como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-stickman
+          path: out/video.mp4
