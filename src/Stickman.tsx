@@ -11,35 +11,41 @@ export const Stickman = () => {
   const frame = useCurrentFrame();
   const ciclo = frame % 40; // ciclo de animación
 
-  // Ángulos en grados para los miembros
-  const anguloBrazoDerecho = interpolate(ciclo, [0, 10, 20, 30, 40], [
+  // Balanceo de los miembros a lo largo del ciclo
+  const swingBrazoDerecho = interpolate(ciclo, [0, 10, 20, 30, 40], [
     0,
     35,
     0,
     -35,
     0,
   ]);
-  const anguloBrazoIzquierdo = interpolate(ciclo, [0, 10, 20, 30, 40], [
+  const swingBrazoIzquierdo = interpolate(ciclo, [0, 10, 20, 30, 40], [
     0,
     -35,
     0,
     35,
     0,
   ]);
-  const anguloPiernaDerecha = interpolate(ciclo, [0, 10, 20, 30, 40], [
+  const swingPiernaDerecha = interpolate(ciclo, [0, 10, 20, 30, 40], [
     0,
     -30,
     0,
     30,
     0,
   ]);
-  const anguloPiernaIzquierda = interpolate(ciclo, [0, 10, 20, 30, 40], [
+  const swingPiernaIzquierda = interpolate(ciclo, [0, 10, 20, 30, 40], [
     0,
     30,
     0,
     -30,
     0,
   ]);
+
+  // Apertura base para que los miembros no queden pegados al cuerpo
+  const anguloBrazoDerecho = 22 + swingBrazoDerecho;
+  const anguloBrazoIzquierdo = -22 + swingBrazoIzquierdo;
+  const anguloPiernaDerecha = 10 + swingPiernaDerecha;
+  const anguloPiernaIzquierda = -10 + swingPiernaIzquierda;
 
   const cx = 60; // centro X del stickman
   const centroY = 110; // centro Y del torso
@@ -67,9 +73,9 @@ export const Stickman = () => {
         bottom: 120,
         left: "50%",
         transform: "translateX(-50%)",
-        width: 140,
-        height: 220,
-        filter: "drop-shadow(0 4px 6px rgba(0,0,0,0.5))",
+        width: 260,
+        height: 483,
+        filter: "drop-shadow(0 6px 10px rgba(0,0,0,0.5))",
       }}
       viewBox="0 0 140 260"
     >

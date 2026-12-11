@@ -1,22 +1,20 @@
-import { useMemo, useRef } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { useMemo } from "react";
+import { ThreeCanvas } from "@remotion/three";
 import * as THREE from "three";
+import { useCurrentFrame, useVideoConfig } from "remotion";
 
 /**
- * Objeto central que gira lentamente (planeta/cristal).
+ * Objeto central que gira. Usamos useCurrentFrame() para que la animación
+ * sea determinista frame a frame (igual en vista previa y en el render final).
  */
 function Nucleo() {
-  const ref = useRef<THREE.Mesh>(null!);
-
-  useFrame((state, delta) => {
-    if (!ref.current) return;
-    ref.current.rotation.x += 0.008 * delta * 60;
-    ref.current.rotation.y += 0.012 * delta * 60;
-    ref.current.rotation.z += 0.005 * delta * 60;
-  });
+  const frame = useCurrentFrame();
 
   return (
-    <mesh ref={ref} position={[0, 0, -2]}>
+    <mesh
+      position={[0, 0, -2]}
+      rotation={[frame * 0.02, frame * 0.03, frame * 0.01]}
+    >
       <icosahedronGeometry args={[1.2, 0]} />
       <meshStandardMaterial
         color="#22d3ee"
@@ -32,17 +30,17 @@ function Nucleo() {
  * Anillo alrededor del núcleo para dar sensación de órbita.
  */
 function Anillo() {
-  const ref = useRef<THREE.Mesh>(null!);
-
-  useFrame((state, delta) => {
-    if (!ref.current) return;
-    ref.current.rotation.z += 0.01 * delta * 60;
-  });
+  const frame = useCurrentFrame();
 
   return (
-    <mesh ref={ref} position={[0, 0, -2]}>
+    <mesh position={[0, 0, -2]} rotation={[0, 0, frame * 0.02]}>
       <ringGeometry args={[0.9, 1.5, 64]} />
-      <meshBasicMaterial color="#0ea5e9" side={THREE.DoubleSide} transparent opacity={0.35} />
+      <meshBasicMaterial
+        color="#0ea5e9"
+        side={THREE.DoubleSide}
+        transparent
+        opacity={0.35}
+      />
     </mesh>
   );
 }
@@ -68,43 +66,37 @@ function Estrellas() {
 
   return (
     <points geometry={geometry}>
-      <pointsMaterial color="#94a3b8" size={0.06} transparent opacity={0.8} sizeAttenuation={false} />
+      <pointsMaterial
+        color="#94a3b8"
+        size={0.06}
+        transparent
+        opacity={0.8}
+        sizeAttenuation={false}
+      />
     </points>
   );
 }
 
 /**
- * Fondo 3D renderizado con Three.js a través de @react-three/fiber.
- * Remotion lo inserta como un elemento HTML dentro del frame del video.
+ * Fondo 3D renderizado con Three.js a través de @remotion/three (ThreeCanvas).
+ * ThreeCanvas ajusta el tamaño al video y sincroniza cada frame con Remotion.
  */
 export const Fondo3D = () => {
+  const { width, height } = useVideoConfig();
+
   return (
-    <div
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        overflow: "hidden",
-      }}
+    <ThreeCanvas
+      width={width}
+      height={height}
+      camera={{ position: [0, 0, 5], fov: 45 }}
+      gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
     >
-      <Canvas
-        camera={{ position: [0, 0, 5], fov: 45 }}
-        gl={{
-          preserveDrawingBuffer: true,
-          antialias: true,
-          alpha: true,
-        }}
-        style={{ width: "100%", height: "100%" }}
-      >
-        <ambientLight intensity={0.35} />
-        <pointLight position={[5, 5, 5]} intensity={1} />
-        <pointLight position={[-5, -5, 5]} intensity={0.5} color="#3b82f6" />
-        <Estrellas />
-        <Anillo />
-        <Nucleo />
-      </Canvas>
-    </div>
+      <ambientLight intensity={0.35} />
+      <pointLight position={[5, 5, 5]} intensity={1} />
+      <pointLight position={[-5, -5, 5]} intensity={0.5} color="#3b82f6" />
+      <Estrellas />
+      <Anillo />
+      <Nucleo />
+    </ThreeCanvas>
   );
 };
