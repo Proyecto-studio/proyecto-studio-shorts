@@ -1,0 +1,126 @@
+name: La Creación · render y envío a Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "Qué hacer"
+        required: true
+        default: enviar
+        type: choice
+        options:
+          - enviar          # manda entrega/la-creacion.mp4 tal cual
+          - render-720      # re-renderiza en la nube (1280x720)
+          - render-1080     # re-renderiza en la nube (1920x1080)
+  push:
+    tags:
+      - "creacion-*"
+
+concurrency:
+  group: creacion-telegram
+  cancel-in-progress: false
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Decidir qué enviar
+        id: plan
+        run: |
+          MODO="${{ github.event.inputs.modo }}"
+          if [ -z "$MODO" ]; then MODO="enviar"; fi
+          if [ "$MODO" = "enviar" ] && [ -f entrega/la-creacion.mp4 ]; then
+            echo "render=no" >> "$GITHUB_OUTPUT"
+            echo "archivo=entrega/la-creacion.mp4" >> "$GITHUB_OUTPUT"
+            echo "Se envía el video ya renderizado del repositorio."
+          elif [ "$MODO" = "render-1080" ]; then
+            echo "render=yes" >> "$GITHUB_OUTPUT"
+            echo "comp=la-creacion-1080" >> "$GITHUB_OUTPUT"
+            echo "archivo=out/la-creacion-1080.mp4" >> "$GITHUB_OUTPUT"
+            echo "Se renderiza la versión Full HD."
+          else
+            echo "render=yes" >> "$GITHUB_OUTPUT"
+            echo "comp=la-creacion" >> "$GITHUB_OUTPUT"
+            echo "archivo=out/la-creacion.mp4" >> "$GITHUB_OUTPUT"
+            echo "Se renderiza la versión 720p."
+          fi
+
+      - name: Preparar Node
+        if: steps.plan.outputs.render == 'yes'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        if: steps.plan.outputs.render == 'yes'
+        run: npm ci
+
+      - name: Asegurar navegador de Remotion
+        if: steps.plan.outputs.render == 'yes'
+        run: npx remotion browser ensure || true
+
+      - name: Renderizar
+        if: steps.plan.outputs.render == 'yes'
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts "${{ steps.plan.outputs.comp }}" \
+            "${{ steps.plan.outputs.archivo }}" \
+            --concurrency=4 --crf=20 --gl=swangle
+
+      - name: Comprobar el archivo
+        run: |
+          set -euo pipefail
+          ARCHIVO="${{ steps.plan.outputs.archivo }}"
+          ls -lh "$ARCHIVO"
+          which ffprobe && ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate \
+            -of default=nw=1 "$ARCHIVO" || true
+
+      - name: Enviar a Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          ARCHIVO="${{ steps.plan.outputs.archivo }}"
+          TAMANO=$(stat -c%s "$ARCHIVO")
+          CAPTION="La Creación · Génesis 1 — 3:00 · Proyecto Studio"
+          EXTRA=()
+          if [ -f entrega/poster.jpg ] && [ "$TAMANO" -lt 49000000 ]; then
+            EXTRA=(-F "thumbnail=@entrega/poster.jpg")
+          fi
+
+          if [ "$TAMANO" -lt 49000000 ]; then
+            echo "Enviando como video ($TAMANO bytes)..."
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+              -F "chat_id=${CHAT_ID}" \
+              -F "video=@${ARCHIVO}" \
+              -F "caption=${CAPTION}" \
+              -F "supports_streaming=true" \
+              -F "duration=180" \
+              "${EXTRA[@]}" \
+              -o respuesta.json
+          else
+            echo "Archivo grande ($TAMANO bytes): enviando como documento..."
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
+              -F "chat_id=${CHAT_ID}" \
+              -F "document=@${ARCHIVO}" \
+              -F "caption=${CAPTION}" \
+              -o respuesta.json
+          fi
+
+          cat respuesta.json
+          grep -q '"ok":true' respuesta.json
+
+      - name: Guardar el video como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: la-creacion
+          path: ${{ steps.plan.outputs.archivo }}
+          if-no-files-found: warn
+          retention-days: 14

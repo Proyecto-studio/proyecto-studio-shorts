@@ -1,0 +1,920 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>La Creación · Génesis 1 — Video interactivo</title>
+<meta name="description" content="La historia de la creación en 3 minutos, con capítulos interactivos y quiz final." />
+<style>
+  @font-face {
+    font-family: 'Fredoka';
+    src: url(data:font/ttf;base64,__FONTFREDOKA__) format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root {
+    --bg: #060a16;
+    --bg-2: #0a1124;
+    --panel: #0d1730;
+    --panel-2: #111d3c;
+    --line: rgba(255, 232, 158, 0.16);
+    --line-strong: rgba(255, 232, 158, 0.34);
+    --gold: #ffd34d;
+    --gold-2: #ffb01f;
+    --cream: #fff6e3;
+    --muted: #9fb0cd;
+    --teal: #31d6c4;
+    --pink: #ff8fb1;
+    --purple: #8a6cff;
+    --green: #8be05a;
+    --shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background:
+      radial-gradient(900px 520px at 12% -10%, rgba(49, 214, 196, 0.14), transparent 60%),
+      radial-gradient(1000px 600px at 92% 0%, rgba(138, 108, 255, 0.18), transparent 62%),
+      radial-gradient(800px 600px at 50% 110%, rgba(255, 176, 31, 0.10), transparent 60%),
+      var(--bg);
+    color: var(--cream);
+    font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--gold); color: #2a1400; }
+
+  .app { max-width: 1460px; margin: 0 auto; padding: 22px 26px 30px; }
+
+  /* ---------------- header ---------------- */
+  .top {
+    display: flex; align-items: center; gap: 18px;
+    margin-bottom: 18px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 12px; font-weight: 900; letter-spacing: 3.5px;
+    color: rgba(255, 246, 227, 0.62);
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 26px; height: 26px; border-radius: 9px;
+    display: grid; place-items: center;
+    color: #3d1d00; font-size: 14px;
+    background: linear-gradient(180deg, #ffe082, #ffb01f);
+    box-shadow: 0 3px 0 #8a4b00, 0 8px 18px rgba(255, 176, 31, 0.25);
+  }
+  .maintitle {
+    font-family: 'Fredoka', 'Nunito', sans-serif;
+    font-weight: 700; font-size: clamp(20px, 2.4vw, 30px);
+    line-height: 1; letter-spacing: 0.5px;
+    color: var(--cream);
+    text-shadow: 0 2px 0 rgba(0,0,0,0.35);
+  }
+  .maintitle span { color: var(--gold); }
+  .top-badges { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .pill {
+    font-size: 10px; font-weight: 900; letter-spacing: 2.4px;
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: rgba(255, 232, 158, 0.07);
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .pill.dim { color: var(--muted); border-color: rgba(159, 176, 205, 0.22); background: rgba(159, 176, 205, 0.06); }
+
+  /* ---------------- layout ---------------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+  }
+  .stage-col { min-width: 0; }
+
+  /* ---------------- video stage ---------------- */
+  .stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #04101f;
+    border: 1px solid rgba(255, 232, 158, 0.20);
+    box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,0.03);
+  }
+  .stage::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 90px rgba(0,0,0,0.45);
+    pointer-events: none; z-index: 6;
+  }
+  video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #04101f; }
+
+  .chapter-tag {
+    position: absolute; left: 16px; top: 14px; z-index: 7;
+    font-size: 10px; font-weight: 900; letter-spacing: 3px;
+    color: var(--gold);
+    background: rgba(6, 12, 26, 0.62);
+    border: 1px solid rgba(255, 232, 158, 0.26);
+    padding: 7px 11px; border-radius: 999px;
+    backdrop-filter: blur(8px);
+    transition: opacity .25s ease;
+  }
+  .subs {
+    position: absolute; left: 6%; right: 6%; bottom: 17%; z-index: 7;
+    text-align: center;
+    font-size: clamp(15px, 1.9vw, 23px);
+    font-weight: 800; line-height: 1.22;
+    color: #fff;
+    -webkit-text-stroke: 0.6px rgba(0,0,0,0.4);
+    text-shadow:
+      0 2px 0 rgba(6, 16, 38, 0.9),
+      2px 0 0 rgba(6, 16, 38, 0.7),
+      -2px 0 0 rgba(6, 16, 38, 0.7),
+      0 -1px 0 rgba(6, 16, 38, 0.7),
+      0 8px 24px rgba(0,0,0,0.65);
+    opacity: 0; transform: translateY(6px);
+    transition: opacity .18s ease, transform .18s ease;
+    pointer-events: none;
+    text-wrap: balance;
+  }
+  .subs.on { opacity: 1; transform: none; }
+
+  .bigplay {
+    position: absolute; left: 50%; top: 50%; z-index: 9;
+    width: 92px; height: 92px; margin: -46px 0 0 -46px;
+    border: 0; border-radius: 50%;
+    cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, #fff2b8, #ffd34d 45%, #ff9d00 100%);
+    box-shadow: 0 6px 0 #8a4b00, 0 18px 40px rgba(0,0,0,0.45), 0 0 0 10px rgba(255, 211, 77, 0.12);
+    display: grid; place-items: center;
+    transition: transform .15s ease, opacity .2s ease;
+  }
+  .bigplay:hover { transform: scale(1.06); }
+  .bigplay svg { width: 34px; height: 34px; fill: #3d1d00; margin-left: 5px; }
+  .stage.playing .bigplay { opacity: 0; pointer-events: none; transform: scale(0.85); }
+
+  /* controls */
+  .controls {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
+    padding: 34px 16px 12px;
+    background: linear-gradient(180deg, transparent, rgba(4, 9, 20, 0.86) 55%, rgba(4, 9, 20, 0.96));
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity .22s ease, transform .22s ease;
+  }
+  .stage:hover .controls, .stage.show-controls .controls { opacity: 1; transform: none; }
+  .ctrl {
+    appearance: none; border: 0; background: transparent; color: #fff;
+    width: 36px; height: 36px; border-radius: 10px;
+    display: grid; place-items: center; cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+    flex: 0 0 auto;
+  }
+  .ctrl:hover { background: rgba(255,255,255,0.1); color: var(--gold); }
+  .ctrl:focus-visible, .seek:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ctrl svg { width: 20px; height: 20px; fill: currentColor; }
+  .ctrl.cc-off { opacity: .45; }
+  .time {
+    font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 800;
+    color: rgba(255,255,255,0.82); white-space: nowrap; letter-spacing: .5px;
+  }
+  .seek-wrap { position: relative; flex: 1 1 auto; display: flex; align-items: center; height: 22px; }
+  .seek {
+    appearance: none; width: 100%; height: 6px; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--gold) var(--p, 0%), rgba(255,255,255,0.18) var(--p, 0%), rgba(255,255,255,0.18) 100%);
+    outline: none;
+  }
+  .seek::-webkit-slider-thumb {
+    appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff6e3; border: 2px solid #ffb01f;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+    margin-top: -4px;
+  }
+  .seek::-moz-range-thumb {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #fff6e3; border: 2px solid #ffb01f;
+  }
+  .ticks { position: absolute; inset: 0; pointer-events: none; }
+  .ticks i {
+    position: absolute; top: 50%; width: 2px; height: 10px; margin-top: -5px;
+    background: rgba(255, 232, 158, 0.55); border-radius: 1px;
+  }
+
+  /* underbar */
+  .underbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .daychip {
+    border: 1px solid var(--line);
+    background: rgba(255, 232, 158, 0.055);
+    color: var(--cream);
+    border-radius: 999px; padding: 8px 10px 8px 12px;
+    font-size: 11px; font-weight: 900; letter-spacing: 1.6px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    transition: background .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .daychip b {
+    width: 18px; height: 18px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(255, 211, 77, 0.16); color: var(--gold);
+    font-size: 10px;
+  }
+  .daychip:hover { background: rgba(255, 232, 158, 0.12); border-color: var(--line-strong); transform: translateY(-1px); }
+  .underbar .hint { margin-left: auto; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .4px; }
+  kbd {
+    font-family: inherit; font-size: 10px; font-weight: 900;
+    padding: 2px 6px; border-radius: 6px;
+    border: 1px solid rgba(159,176,205,0.28);
+    border-bottom-width: 2px; color: var(--cream);
+    background: rgba(159,176,205,0.08);
+  }
+
+  /* ---------------- sidebar ---------------- */
+  .side {
+    background: linear-gradient(180deg, rgba(16, 27, 56, 0.92), rgba(10, 17, 36, 0.92));
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: 16px 14px 14px;
+    box-shadow: var(--shadow);
+    position: sticky; top: 16px;
+  }
+  .side-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 4px 12px; }
+  .side-head h2 {
+    margin: 0; font-family: 'Fredoka', sans-serif; font-size: 17px; font-weight: 700;
+    letter-spacing: .4px; color: var(--cream);
+  }
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    border-radius: 12px; padding: 9px 13px;
+    font-family: inherit; font-weight: 900; font-size: 11px; letter-spacing: 1px;
+    transition: transform .12s ease, filter .15s ease;
+    display: inline-flex; align-items: center; gap: 7px;
+  }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+  .btn:active { transform: translateY(0); }
+  .btn.gold {
+    color: #3d1d00;
+    background: linear-gradient(180deg, #ffe082, #ffc21f);
+    box-shadow: 0 3px 0 #8a4b00, 0 10px 22px rgba(255, 176, 31, 0.2);
+  }
+  .btn.ghost {
+    color: var(--cream);
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .btn.small { padding: 8px 10px; font-size: 10px; }
+
+  .chapters { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; max-height: min(58vh, 560px); overflow: auto; scrollbar-width: thin; scrollbar-color: rgba(255,232,158,0.25) transparent; }
+  .chapters::-webkit-scrollbar { width: 6px; }
+  .chapters::-webkit-scrollbar-thumb { background: rgba(255,232,158,0.22); border-radius: 99px; }
+  .chapter {
+    display: grid; grid-template-columns: 76px minmax(0,1fr) auto; gap: 10px; align-items: center;
+    padding: 7px; border-radius: 14px; cursor: pointer; border: 1px solid transparent;
+    transition: background .15s ease, border-color .15s ease;
+    position: relative;
+  }
+  .chapter:hover { background: rgba(255,255,255,0.05); }
+  .chapter.active {
+    background: rgba(255, 211, 77, 0.09);
+    border-color: rgba(255, 211, 77, 0.30);
+  }
+  .chapter.active::before {
+    content: ''; position: absolute; left: -1px; top: 12px; bottom: 12px; width: 3px;
+    border-radius: 4px; background: var(--gold);
+    box-shadow: 0 0 12px rgba(255,211,77,0.6);
+  }
+  .thumb {
+    width: 76px; height: 43px; border-radius: 9px; overflow: hidden;
+    background: #0b1730; border: 1px solid rgba(255,255,255,0.10);
+    position: relative; flex: none;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .num {
+    position: absolute; left: 4px; top: 4px;
+    font-size: 9px; font-weight: 900; color: #3d1d00;
+    background: rgba(255, 211, 77, 0.94);
+    border-radius: 6px; padding: 1px 5px;
+  }
+  .ch-meta { min-width: 0; }
+  .ch-label { font-size: 9px; font-weight: 900; letter-spacing: 1.7px; color: var(--gold); opacity: .9; }
+  .ch-title { font-size: 12.5px; font-weight: 800; color: var(--cream); line-height: 1.15; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-time { font-size: 10px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; padding-right: 3px; }
+  .chapter.done .ch-time { color: var(--teal); }
+
+  .side-foot {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    margin-top: 10px; padding: 11px 6px 2px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .side-foot .mini { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .resume { display: none; }
+  .resume.show { display: inline-flex; }
+
+  /* ---------------- quiz ---------------- */
+  .quizcta {
+    margin-top: 18px;
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 18px 20px;
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(500px 160px at 0% 0%, rgba(49,214,196,0.12), transparent 70%),
+      linear-gradient(180deg, rgba(16,27,56,0.9), rgba(10,17,36,0.9));
+  }
+  .quizcta .qstar {
+    width: 46px; height: 46px; border-radius: 14px; flex: none;
+    display: grid; place-items: center; font-size: 22px; color: #3d1d00;
+    background: linear-gradient(180deg, #ffe082, #ffb01f);
+    box-shadow: 0 4px 0 #8a4b00;
+  }
+  .quizcta h3 { margin: 0; font-family: 'Fredoka', sans-serif; font-size: 17px; font-weight: 700; color: var(--cream); }
+  .quizcta p { margin: 4px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; max-width: 56ch; }
+  .quizcta .btn { margin-left: auto; }
+
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(3, 7, 16, 0.78);
+    backdrop-filter: blur(10px);
+  }
+  .modal.open { display: flex; }
+  .quizcard {
+    width: min(620px, 100%);
+    border-radius: 26px;
+    border: 1px solid var(--line-strong);
+    background:
+      radial-gradient(700px 240px at 50% -20%, rgba(255,211,77,0.13), transparent 70%),
+      linear-gradient(180deg, #121f42, #0a1227);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.6);
+    padding: 24px;
+    position: relative;
+  }
+  .quiz-close {
+    position: absolute; right: 14px; top: 12px;
+    width: 34px; height: 34px; border-radius: 10px;
+    border: 0; background: rgba(255,255,255,0.07); color: var(--muted);
+    font-size: 18px; cursor: pointer;
+  }
+  .quiz-close:hover { background: rgba(255,255,255,0.13); color: #fff; }
+  .quiz-kicker { font-size: 10px; font-weight: 900; letter-spacing: 3px; color: var(--gold); }
+  .quizcard h3 { font-family: 'Fredoka', sans-serif; font-size: clamp(22px, 3.4vw, 30px); margin: 8px 0 4px; line-height: 1.08; color: var(--cream); }
+  .quiz-sub { color: var(--muted); font-size: 12.5px; font-weight: 600; margin: 0 0 18px; }
+  .qbar { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.09); overflow: hidden; margin-bottom: 18px; }
+  .qbar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #ffd34d, #ffb01f); border-radius: inherit; transition: width .3s ease; }
+  .qq { font-size: 16px; font-weight: 900; line-height: 1.3; margin: 0 0 14px; color: #fff; }
+  .opt {
+    width: 100%; text-align: left;
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 13px; margin-bottom: 8px;
+    border-radius: 13px; cursor: pointer;
+    border: 1.5px solid rgba(255,255,255,0.10);
+    background: rgba(255,255,255,0.035);
+    color: var(--cream); font-family: inherit; font-weight: 800; font-size: 13.5px;
+    transition: border-color .14s ease, background .14s ease, transform .1s ease;
+  }
+  .opt:hover { border-color: rgba(255,211,77,0.42); background: rgba(255,211,77,0.055); transform: translateY(-1px); }
+  .opt .let {
+    width: 25px; height: 25px; border-radius: 8px; flex: none;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,0.08); color: var(--muted);
+    font-size: 11px; font-weight: 900;
+  }
+  .opt.correct { border-color: rgba(139,224,90,0.75); background: rgba(139,224,90,0.12); }
+  .opt.correct .let { background: var(--green); color: #143406; }
+  .opt.wrong { border-color: rgba(255,107,107,0.75); background: rgba(255,107,107,0.12); }
+  .opt.wrong .let { background: #ff6b6b; color: #3d0000; }
+  .opt:disabled { cursor: default; transform: none; }
+  .feedback { min-height: 20px; font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 6px 2px 12px; }
+  .feedback.ok { color: var(--green); }
+  .feedback.no { color: #ff8a8a; }
+  .quiz-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .quiz-score { font-size: 11px; font-weight: 900; letter-spacing: 1.6px; color: var(--muted); }
+  .result { display: none; text-align: center; padding: 8px 0 2px; }
+  .result.show { display: block; }
+  .result .stars { font-size: 38px; letter-spacing: 6px; line-height: 1; margin: 8px 0 14px; filter: drop-shadow(0 4px 14px rgba(255,211,77,0.35)); }
+  .result h3 { margin: 0 0 8px; }
+  .result p { color: var(--muted); font-size: 13px; margin: 0 auto 18px; max-width: 44ch; }
+  .result .row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------------- footer ---------------- */
+  .foot {
+    display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+    margin-top: 22px; padding-top: 14px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    color: var(--muted); font-size: 11px; font-weight: 600;
+  }
+  .foot b { color: var(--cream); font-weight: 800; }
+  .foot a { color: var(--gold); text-decoration: none; border-bottom: 1px dotted rgba(255,211,77,0.5); }
+  .foot a:hover { border-bottom-style: solid; }
+  .foot .sep { opacity: .35; }
+
+  /* ---------------- responsive ---------------- */
+  @media (max-width: 1100px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .side { position: static; order: 2; }
+    .chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; }
+    .chapter.active::before { top: 8px; bottom: 8px; }
+    .side-foot { display: none; }
+  }
+  @media (max-width: 720px) {
+    .app { padding: 14px 13px 22px; }
+    .top { flex-wrap: wrap; gap: 10px; }
+    .top-badges { margin-left: 0; width: 100%; }
+    .maintitle { font-size: 22px; }
+    .stage { border-radius: 18px; }
+    .subs { bottom: 18%; }
+    .chapter-tag { left: 10px; top: 10px; }
+    .chapters { grid-template-columns: minmax(0, 1fr); }
+    .underbar .hint { display: none; }
+    .quizcta .btn { margin-left: 0; }
+    .controls { padding: 28px 10px 9px; gap: 7px; }
+    .time { font-size: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand"><span class="brand-dot">✦</span> PROYECTO STUDIO</div>
+    <div class="maintitle">LA CREACIÓN <span>· GÉNESIS 1</span></div>
+    <div class="top-badges">
+      <span class="pill">HISTORIA INTERACTIVA</span>
+      <span class="pill dim">3 MIN</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="stage-col">
+      <div class="stage" id="stage">
+        <video id="video" src="la-creacion.mp4" poster="poster.jpg" preload="metadata" playsinline></video>
+
+        <div class="chapter-tag" id="chapterTag">LA CREACIÓN</div>
+        <div class="subs" id="subs" aria-live="polite"></div>
+
+        <button class="bigplay" id="bigplay" aria-label="Reproducir">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+
+        <div class="controls" id="controls">
+          <button class="ctrl" id="btnPlay" aria-label="Reproducir o pausar">
+            <svg id="icoPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <span class="time"><span id="tCur">0:00</span> / <span id="tDur">3:00</span></span>
+          <div class="seek-wrap">
+            <input class="seek" id="seek" type="range" min="0" max="180" step="0.01" value="0" aria-label="Progreso del video" />
+            <div class="ticks" id="ticks"></div>
+          </div>
+          <button class="ctrl cc-off" id="btnCC" aria-label="Agrandar subtítulos (opcional)" title="Subtítulos grandes (el video ya los incluye)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm3 5a3 3 0 0 0 0 4h1.2a2.4 2.4 0 0 0 2.3-1.7l-1.3-.5a1.1 1.1 0 0 1-1 .8H7a1.6 1.6 0 0 1 0-3.2h.4a1.1 1.1 0 0 1 1 .8l1.3-.5A2.4 2.4 0 0 0 7.4 8H7a3 3 0 0 0 0 2zm7 0a3 3 0 0 0 0 4h1.2a2.4 2.4 0 0 0 2.3-1.7l-1.3-.5a1.1 1.1 0 0 1-1 .8H14a1.6 1.6 0 0 1 0-3.2h.4a1.1 1.1 0 0 1 1 .8l1.3-.5A2.4 2.4 0 0 0 14.4 8H14a3 3 0 0 0 0 2z"/></svg>
+          </button>
+          <button class="ctrl" id="btnMute" aria-label="Silenciar">
+            <svg id="icoVol" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+          </button>
+          <button class="ctrl" id="btnFs" aria-label="Pantalla completa">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5v2H6v3H4zm16 0h-2V6h-3V4h5v5zM4 15h2v3h3v2H4v-5zm14 3v-3h2v5h-5v-2h3z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="underbar" id="daychips" aria-label="Ir a un día de la creación">
+        <button class="daychip" data-jump="0"><b>✦</b> INICIO</button>
+        <button class="daychip" data-jump="1"><b>1</b> LA LUZ</button>
+        <button class="daychip" data-jump="2"><b>2</b> EL CIELO</button>
+        <button class="daychip" data-jump="3"><b>3</b> LA TIERRA</button>
+        <button class="daychip" data-jump="4"><b>4</b> SOL Y LUNA</button>
+        <button class="daychip" data-jump="5"><b>5</b> PECES Y AVES</button>
+        <button class="daychip" data-jump="6"><b>6</b> LOS ANIMALES</button>
+        <button class="daychip" data-jump="7"><b>7</b> EL HOMBRE</button>
+        <span class="hint"><kbd>Space</kbd> reproducir · <kbd>←</kbd><kbd>→</kbd> mover · <kbd>F</kbd> pantalla completa</span>
+      </div>
+
+      <div class="quizcta">
+        <div class="qstar">★</div>
+        <div>
+          <h3>¿Cuánto recuerdas de la creación?</h3>
+          <p>Cinco preguntas rápidas sobre lo que viste. Sin prisa, sin castigos: solo para jugar y recordar.</p>
+        </div>
+        <button class="btn gold" id="btnQuiz">JUGAR QUIZ ✦</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="side-head">
+        <h2>Capítulos</h2>
+        <span class="pill dim" style="font-size:9px;letter-spacing:1.6px;padding:5px 9px">16:9 · ESPAÑOL</span>
+      </div>
+      <ol class="chapters" id="chapters"></ol>
+      <div class="side-foot">
+        <span class="mini">Narración con voz sintética · Música original</span>
+        <button class="btn ghost small resume" id="btnResume">CONTINUAR ▸</button>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span><b>La Creación</b> · Génesis 1 · Episodio 1</span>
+    <span class="sep">|</span>
+    <span>Duración <b>3:00</b> · 1280×720 · 30 fps</span>
+    <span class="sep">|</span>
+    <a href="la-creacion.mp4" download>Descargar video</a>
+    <a href="la-creacion.srt" download>Subtítulos (SRT)</a>
+    <a href="musica.wav" download>Música</a>
+    <span style="margin-left:auto">Hecho con Remotion · Proyecto Studio</span>
+  </footer>
+</div>
+
+<!-- ================= QUIZ ================= -->
+<div class="modal" id="modalQuiz" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+  <div class="quizcard">
+    <button class="quiz-close" id="quizClose" aria-label="Cerrar">✕</button>
+    <div id="quizBody">
+      <div class="quiz-kicker">REPASO · GÉNESIS 1</div>
+      <h3 id="quizTitle">Pon a prueba tu memoria</h3>
+      <p class="quiz-sub">Elige la respuesta correcta. Puedes repetir el quiz las veces que quieras.</p>
+      <div class="qbar"><i id="qbar"></i></div>
+      <div id="qArea"></div>
+    </div>
+    <div class="result" id="quizResult">
+      <div class="stars" id="resStars">★★★★★</div>
+      <h3 id="resTitle">¡Muy bien!</h3>
+      <p id="resText"></p>
+      <div class="row">
+        <button class="btn gold" id="btnRetry">REPETIR QUIZ</button>
+        <button class="btn ghost" id="btnReplay">VER DE NUEVO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ------------------------------------------------ datos */
+  const CHAPTERS = __CHAPTERS__;
+  const CUES = __CUES__;
+
+  const video = document.getElementById('video');
+  const stage = document.getElementById('stage');
+  const seek = document.getElementById('seek');
+  const tCur = document.getElementById('tCur');
+  const tDur = document.getElementById('tDur');
+  const subs = document.getElementById('subs');
+  const chaptersEl = document.getElementById('chapters');
+  const chapterTag = document.getElementById('chapterTag');
+  const ticksEl = document.getElementById('ticks');
+  const btnPlay = document.getElementById('btnPlay');
+  const bigplay = document.getElementById('bigplay');
+  const btnCC = document.getElementById('btnCC');
+  const btnMute = document.getElementById('btnMute');
+  const btnFs = document.getElementById('btnFs');
+  const icoPlay = document.getElementById('icoPlay');
+  const icoVol = document.getElementById('icoVol');
+  const btnResume = document.getElementById('btnResume');
+
+  const fmt = (s) => {
+    s = Math.max(0, Math.floor(s || 0));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  let subsOn = false;
+  let currentCue = -1;
+  let currentChapter = -1;
+  let activeQuiz = null;
+
+  /* ------------------------------------------------ capítulos */
+  const chapterButtons = CHAPTERS.map((c, i) => {
+    const li = document.createElement('li');
+    li.className = 'chapter';
+    li.dataset.index = i;
+    li.innerHTML = `
+      <div class="thumb">
+        <img src="${c.thumb}" alt="" loading="lazy" />
+        <span class="num">${String(i + 1).padStart(2, '0')}</span>
+      </div>
+      <div class="ch-meta">
+        <div class="ch-label">${c.label}</div>
+        <div class="ch-title">${c.title}</div>
+      </div>
+      <span class="ch-time">${fmt(c.start)}</span>`;
+    li.addEventListener('click', () => {
+      video.currentTime = c.start + 0.05;
+      video.play().catch(() => {});
+    });
+    chaptersEl.appendChild(li);
+    return li;
+  });
+
+  /* marcas en la barra */
+  CHAPTERS.forEach((c) => {
+    if (c.start <= 0.5) return;
+    const i = document.createElement('i');
+    i.style.left = (c.start / (video.duration || 180)) * 100 + '%';
+    ticksEl.appendChild(i);
+  });
+
+  /* ------------------------------------------------ controles */
+  const syncPlayIcon = () => {
+    const paused = video.paused;
+    stage.classList.toggle('playing', !paused);
+    icoPlay.innerHTML = paused
+      ? '<path d="M8 5v14l11-7z"/>'
+      : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+    btnPlay.setAttribute('aria-label', paused ? 'Reproducir' : 'Pausar');
+  };
+
+  const togglePlay = () => {
+    if (video.paused) video.play().catch(() => {});
+    else video.pause();
+  };
+
+  btnPlay.addEventListener('click', togglePlay);
+  bigplay.addEventListener('click', togglePlay);
+  video.addEventListener('click', togglePlay);
+  video.addEventListener('play', syncPlayIcon);
+  video.addEventListener('pause', syncPlayIcon);
+
+  const updateTime = () => {
+    const d = video.duration || 180;
+    tCur.textContent = fmt(video.currentTime);
+    tDur.textContent = fmt(d);
+    seek.max = d;
+    seek.value = video.currentTime;
+    seek.style.setProperty('--p', (video.currentTime / d) * 100 + '%');
+    updateSubs();
+    updateChapter();
+  };
+
+  seek.addEventListener('input', () => {
+    video.currentTime = Number(seek.value);
+    updateTime();
+  });
+
+  /* subtítulos */
+  const updateSubs = () => {
+    const t = video.currentTime;
+    let idx = -1;
+    for (let i = 0; i < CUES.length; i++) {
+      if (t >= CUES[i].start && t < CUES[i].start + CUES[i].dur) { idx = i; break; }
+    }
+    if (idx !== currentCue) {
+      currentCue = idx;
+      if (idx >= 0 && subsOn) {
+        subs.textContent = CUES[idx].text;
+        subs.classList.add('on');
+      } else {
+        subs.classList.remove('on');
+      }
+    }
+  };
+
+  const setSubs = (on) => {
+    subsOn = on;
+    btnCC.classList.toggle('cc-off', !on);
+    btnCC.setAttribute('aria-pressed', String(on));
+    if (!on) { subs.classList.remove('on'); currentCue = -2; }
+    else { currentCue = -1; updateSubs(); }
+    try { localStorage.setItem('creacion_subs', on ? '1' : '0'); } catch (e) {}
+  };
+  btnCC.addEventListener('click', () => setSubs(!subsOn));
+
+  /* capítulo activo */
+  const updateChapter = () => {
+    const t = video.currentTime;
+    let idx = 0;
+    for (let i = 0; i < CHAPTERS.length; i++) if (t >= CHAPTERS[i].start) idx = i;
+    if (idx !== currentChapter) {
+      currentChapter = idx;
+      chapterButtons.forEach((el, i) => el.classList.toggle('active', i === idx));
+      const c = CHAPTERS[idx];
+      chapterTag.textContent = `${c.label} · ${c.title}`.toUpperCase();
+      const active = chapterButtons[idx];
+      if (active && !video.paused) {
+        const box = chaptersEl;
+        const r = active.getBoundingClientRect();
+        const br = box.getBoundingClientRect();
+        if (r.top < br.top + 8 || r.bottom > br.bottom - 8) {
+          active.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        }
+      }
+      // marcar capítulos vistos
+      try {
+        const seen = Number(localStorage.getItem('creacion_seen') || 0);
+        if (idx > seen) localStorage.setItem('creacion_seen', String(idx));
+      } catch (e) {}
+    }
+  };
+
+  /* progreso suave */
+  let raf = null;
+  const loop = () => {
+    updateTime();
+    if (!video.paused && !video.ended) raf = requestAnimationFrame(loop);
+    else raf = null;
+  };
+  video.addEventListener('play', () => { if (!raf) raf = requestAnimationFrame(loop); });
+  video.addEventListener('seeked', updateTime);
+  video.addEventListener('loadedmetadata', () => {
+    updateTime();
+    ticksEl.innerHTML = '';
+    CHAPTERS.forEach((c) => {
+      if (c.start <= 0.5) return;
+      const i = document.createElement('i');
+      i.style.left = (c.start / video.duration) * 100 + '%';
+      ticksEl.appendChild(i);
+    });
+  });
+  video.addEventListener('timeupdate', updateTime);
+  video.addEventListener('ended', () => {
+    syncPlayIcon();
+    updateTime();
+    setTimeout(() => { if (video.ended) openQuiz(); }, 700);
+  });
+
+  /* volumen / pantalla */
+  btnMute.addEventListener('click', () => {
+    video.muted = !video.muted;
+    icoVol.innerHTML = video.muted
+      ? '<path d="M4 9v6h4l5 4V5L8 9H4zm13.6-1.2-1.4 1.4L18.2 12l-2 2 1.4 1.4 2-2 2 2 1.4-1.4-2-2 2-2-1.4-1.4-2 2-2-2z"/>'
+      : '<path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>';
+    btnMute.setAttribute('aria-label', video.muted ? 'Activar sonido' : 'Silenciar');
+  });
+
+  btnFs.addEventListener('click', () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (stage.requestFullscreen) stage.requestFullscreen();
+  });
+
+  /* atajos */
+  document.addEventListener('keydown', (e) => {
+    if (document.getElementById('modalQuiz').classList.contains('open')) return;
+    if (e.target.matches('input, textarea, button')) return;
+    const k = e.key.toLowerCase();
+    if (e.code === 'Space' || k === 'k') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'ArrowRight') { video.currentTime = Math.min(video.duration || 180, video.currentTime + 5); }
+    else if (e.key === 'ArrowLeft') { video.currentTime = Math.max(0, video.currentTime - 5); }
+    else if (k === 'm') btnMute.click();
+    else if (k === 'c') btnCC.click();
+    else if (k === 'f') btnFs.click();
+    else if (/^[1-9]$/.test(k)) {
+      const idx = Number(k) - 1;
+      if (CHAPTERS[idx]) video.currentTime = CHAPTERS[idx].start + 0.05;
+    }
+  });
+
+  /* salto por días */
+  document.querySelectorAll('[data-jump]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const i = Number(b.dataset.jump);
+      const c = CHAPTERS[Math.min(i, CHAPTERS.length - 1)];
+      if (c) { video.currentTime = c.start + 0.05; video.play().catch(() => {}); }
+    });
+  });
+
+  /* continuar donde quedó */
+  try {
+    const saved = Number(localStorage.getItem('creacion_time') || 0);
+    if (saved > 8) {
+      btnResume.classList.add('show');
+      btnResume.textContent = `CONTINUAR EN ${fmt(saved)} ▸`;
+      btnResume.addEventListener('click', () => {
+        video.currentTime = saved;
+        video.play().catch(() => {});
+      });
+    }
+  } catch (e) {}
+  setInterval(() => {
+    if (!video.paused && video.currentTime > 3) {
+      try { localStorage.setItem('creacion_time', String(video.currentTime)); } catch (e) {}
+    }
+  }, 4000);
+
+  try {
+    const savedSubs = localStorage.getItem('creacion_subs');
+    setSubs(savedSubs === '1');
+  } catch (e) { setSubs(false); }
+  syncPlayIcon();
+
+  /* ------------------------------------------------ quiz */
+  const QUESTIONS = __QUESTIONS__;
+
+  const modal = document.getElementById('modalQuiz');
+  const quizBody = document.getElementById('quizBody');
+  const quizResult = document.getElementById('quizResult');
+  const qArea = document.getElementById('qArea');
+  const qbar = document.getElementById('qbar');
+  const resStars = document.getElementById('resStars');
+  const resTitle = document.getElementById('resTitle');
+  const resText = document.getElementById('resText');
+
+  function openQuiz() {
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    startQuiz();
+  }
+  function closeQuiz() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function startQuiz() {
+    activeQuiz = { i: 0, score: 0, locked: false };
+    quizBody.style.display = '';
+    quizResult.classList.remove('show');
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = QUESTIONS[activeQuiz.i];
+    qbar.style.width = `${(activeQuiz.i / QUESTIONS.length) * 100}%`;
+    qArea.innerHTML = `
+      <p class="qq">${activeQuiz.i + 1}. ${q.q}</p>
+      ${q.a.map((op, k) => `<button class="opt" data-k="${k}"><span class="let">${'ABCD'[k]}</span><span>${op}</span></button>`).join('')}
+      <div class="feedback" id="fb"></div>
+      <div class="quiz-actions">
+        <span class="quiz-score">PREGUNTA ${activeQuiz.i + 1} / ${QUESTIONS.length} · ACIERTOS ${activeQuiz.score}</span>
+        <button class="btn gold" id="btnNext" style="visibility:hidden">SIGUIENTE ▸</button>
+      </div>`;
+
+    qArea.querySelectorAll('.opt').forEach((b) => {
+      b.addEventListener('click', () => answer(Number(b.dataset.k)));
+    });
+  }
+
+  function answer(k) {
+    if (activeQuiz.locked) return;
+    activeQuiz.locked = true;
+    const q = QUESTIONS[activeQuiz.i];
+    const opts = qArea.querySelectorAll('.opt');
+    const fb = qArea.querySelector('#fb');
+    opts.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.ok) b.classList.add('correct');
+      if (i === k && k !== q.ok) b.classList.add('wrong');
+    });
+    if (k === q.ok) {
+      activeQuiz.score++;
+      fb.className = 'feedback ok';
+      fb.textContent = `¡Correcto! ${q.ref}`;
+    } else {
+      fb.className = 'feedback no';
+      fb.textContent = `Casi. La respuesta es «${q.a[q.ok]}». ${q.ref}`;
+    }
+    qArea.querySelector('.quiz-score').textContent =
+      `PREGUNTA ${activeQuiz.i + 1} / ${QUESTIONS.length} · ACIERTOS ${activeQuiz.score}`;
+    const next = qArea.querySelector('#btnNext');
+    next.style.visibility = 'visible';
+    next.textContent = activeQuiz.i === QUESTIONS.length - 1 ? 'VER RESULTADO ✦' : 'SIGUIENTE ▸';
+    next.onclick = () => {
+      activeQuiz.i++;
+      activeQuiz.locked = false;
+      if (activeQuiz.i >= QUESTIONS.length) finishQuiz();
+      else renderQuestion();
+    };
+  }
+
+  function finishQuiz() {
+    qbar.style.width = '100%';
+    quizBody.style.display = 'none';
+    quizResult.classList.add('show');
+    const s = activeQuiz.score;
+    const total = QUESTIONS.length;
+    const stars = Math.max(1, Math.round((s / total) * 5));
+    resStars.textContent = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+    resStars.style.color = stars >= 4 ? '#ffd34d' : stars >= 3 ? '#ffb01f' : '#9fb0cd';
+    const titles = [
+      'Hay que volver a verlo',
+      '¡Buen comienzo!',
+      '¡Vas muy bien!',
+      '¡Casi perfecto!',
+      '¡Eres un experto en Génesis!'
+    ];
+    resTitle.textContent = titles[Math.min(stars - 1, titles.length - 1)];
+    resText.textContent = `Acertaste ${s} de ${total}. ${
+      s === total ? 'Te sabes la historia de la creación de principio a fin.' :
+      s >= 3 ? 'Ya conoces los momentos clave. ¿Lo intentas de nuevo para las cinco estrellas?' :
+      'Repasa los capítulos y vuelve a intentarlo: cada día de la creación tiene su sorpresa.'
+    }`;
+  }
+
+  document.getElementById('btnQuiz').addEventListener('click', openQuiz);
+  document.getElementById('quizClose').addEventListener('click', closeQuiz);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeQuiz(); });
+  document.getElementById('btnRetry').addEventListener('click', startQuiz);
+  document.getElementById('btnReplay').addEventListener('click', () => {
+    closeQuiz();
+    video.currentTime = 0;
+    video.play().catch(() => {});
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('open')) closeQuiz();
+  });
+</script>
+</body>
+</html>

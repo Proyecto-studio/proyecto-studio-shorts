@@ -7,7 +7,10 @@
     "dev": "remotion studio",
     "build": "tsc",
     "render": "remotion render",
-    "preview": "remotion preview"
+    "preview": "remotion preview",
+    "render:creacion": "remotion render src/index.ts la-creacion out/la-creacion.mp4 --concurrency=2 --crf=20",
+    "render:creacion1080": "remotion render src/index.ts la-creacion-1080 out/la-creacion-1080.mp4 --concurrency=2",
+    "player": "python scripts/make_player.py"
   },
   "dependencies": {
     "react": "^18.3.1",

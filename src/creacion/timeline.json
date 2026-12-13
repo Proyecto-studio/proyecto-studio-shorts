@@ -1,0 +1,371 @@
+{
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "total": 180.0,
+  "totalFrames": 5400,
+  "scenes": [
+    {
+      "id": "titulo",
+      "title": "La Creación",
+      "label": "LA CREACIÓN",
+      "start": 0.9,
+      "end": 8.684,
+      "dur": 7.784,
+      "startFrame": 27,
+      "durFrame": 234
+    },
+    {
+      "id": "vacio",
+      "title": "En el principio",
+      "label": "EN EL PRINCIPIO",
+      "start": 8.884,
+      "end": 24.024,
+      "dur": 15.14,
+      "startFrame": 267,
+      "durFrame": 454
+    },
+    {
+      "id": "luz",
+      "title": "Sea la luz",
+      "label": "DÍA 1",
+      "start": 24.524,
+      "end": 42.484,
+      "dur": 17.96,
+      "startFrame": 736,
+      "durFrame": 539
+    },
+    {
+      "id": "cielo",
+      "title": "El firmamento",
+      "label": "DÍA 2",
+      "start": 42.984,
+      "end": 58.96,
+      "dur": 15.976,
+      "startFrame": 1290,
+      "durFrame": 479
+    },
+    {
+      "id": "tierra",
+      "title": "La tierra y el mar",
+      "label": "DÍA 3",
+      "start": 59.46,
+      "end": 73.276,
+      "dur": 13.816,
+      "startFrame": 1784,
+      "durFrame": 414
+    },
+    {
+      "id": "plantas",
+      "title": "El jardín despierta",
+      "label": "DÍA 3",
+      "start": 73.776,
+      "end": 87.376,
+      "dur": 13.6,
+      "startFrame": 2213,
+      "durFrame": 408
+    },
+    {
+      "id": "lumbreras",
+      "title": "Sol, luna y estrellas",
+      "label": "DÍA 4",
+      "start": 87.876,
+      "end": 100.516,
+      "dur": 12.64,
+      "startFrame": 2636,
+      "durFrame": 379
+    },
+    {
+      "id": "peces",
+      "title": "Peces y aves",
+      "label": "DÍA 5",
+      "start": 101.016,
+      "end": 113.752,
+      "dur": 12.736,
+      "startFrame": 3030,
+      "durFrame": 382
+    },
+    {
+      "id": "animales",
+      "title": "Los animales",
+      "label": "DÍA 6",
+      "start": 114.252,
+      "end": 128.828,
+      "dur": 14.576,
+      "startFrame": 3428,
+      "durFrame": 437
+    },
+    {
+      "id": "hombre",
+      "title": "A imagen y semejanza",
+      "label": "DÍA 6",
+      "start": 129.328,
+      "end": 147.176,
+      "dur": 17.848,
+      "startFrame": 3880,
+      "durFrame": 535
+    },
+    {
+      "id": "final",
+      "title": "Y era bueno",
+      "label": "GÉNESIS 1",
+      "start": 147.676,
+      "end": 179.4,
+      "dur": 31.724,
+      "startFrame": 4430,
+      "durFrame": 952
+    }
+  ],
+  "beats": [
+    {
+      "id": "b01",
+      "scene": "titulo",
+      "who": "narrador",
+      "text": "La Creación. El principio de todo.",
+      "start": 2.5,
+      "dur": 3.984,
+      "startFrame": 75,
+      "durFrame": 120
+    },
+    {
+      "id": "b02",
+      "scene": "vacio",
+      "who": "narrador",
+      "text": "En el principio no existía nada. Ni luz, ni tierra, ni vida.",
+      "start": 9.784,
+      "dur": 6.168,
+      "startFrame": 294,
+      "durFrame": 185
+    },
+    {
+      "id": "b03",
+      "scene": "vacio",
+      "who": "narrador",
+      "text": "Solo un océano oscuro y en silencio. Y el Espíritu de Dios se movía sobre las aguas.",
+      "start": 16.232,
+      "dur": 6.792,
+      "startFrame": 487,
+      "durFrame": 204
+    },
+    {
+      "id": "b04",
+      "scene": "luz",
+      "who": "dios",
+      "text": "Sea la luz.",
+      "start": 25.224,
+      "dur": 2.016,
+      "startFrame": 757,
+      "durFrame": 60
+    },
+    {
+      "id": "b05",
+      "scene": "luz",
+      "who": "narrador",
+      "text": "Y la luz apareció. Dios vio que era buena, y separó la luz de las tinieblas.",
+      "start": 27.52,
+      "dur": 6.528,
+      "startFrame": 826,
+      "durFrame": 196
+    },
+    {
+      "id": "b06",
+      "scene": "luz",
+      "who": "narrador",
+      "text": "Llamó a la luz día, y a la oscuridad noche. Y hubo tarde y mañana: el primer día.",
+      "start": 34.328,
+      "dur": 7.056,
+      "startFrame": 1030,
+      "durFrame": 212
+    },
+    {
+      "id": "b07",
+      "scene": "cielo",
+      "who": "dios",
+      "text": "Haya un firmamento en medio de las aguas, que separe las aguas de las aguas.",
+      "start": 43.784,
+      "dur": 5.76,
+      "startFrame": 1314,
+      "durFrame": 173
+    },
+    {
+      "id": "b08",
+      "scene": "cielo",
+      "who": "narrador",
+      "text": "Y así fue. Dios llamó al firmamento cielos. Y hubo tarde y mañana: el segundo día.",
+      "start": 49.824,
+      "dur": 8.136,
+      "startFrame": 1495,
+      "durFrame": 244
+    },
+    {
+      "id": "b09",
+      "scene": "tierra",
+      "who": "dios",
+      "text": "Júntense las aguas en un solo lugar, y descúbrase lo seco.",
+      "start": 60.26,
+      "dur": 4.944,
+      "startFrame": 1808,
+      "durFrame": 148
+    },
+    {
+      "id": "b10",
+      "scene": "tierra",
+      "who": "narrador",
+      "text": "Las aguas se retiraron, y aparecieron la tierra y el mar. Y Dios vio que era bueno.",
+      "start": 65.484,
+      "dur": 6.792,
+      "startFrame": 1965,
+      "durFrame": 204
+    },
+    {
+      "id": "b11",
+      "scene": "plantas",
+      "who": "dios",
+      "text": "Produzca la tierra hierba, plantas y árboles que den fruto.",
+      "start": 74.576,
+      "dur": 4.944,
+      "startFrame": 2237,
+      "durFrame": 148
+    },
+    {
+      "id": "b12",
+      "scene": "plantas",
+      "who": "narrador",
+      "text": "Y la tierra se vistió de verde. Brotaron flores, árboles y frutos de toda clase.",
+      "start": 79.8,
+      "dur": 6.576,
+      "startFrame": 2394,
+      "durFrame": 197
+    },
+    {
+      "id": "b13",
+      "scene": "lumbreras",
+      "who": "dios",
+      "text": "Haya lumbreras en el cielo, para separar el día de la noche.",
+      "start": 88.676,
+      "dur": 4.872,
+      "startFrame": 2660,
+      "durFrame": 146
+    },
+    {
+      "id": "b14",
+      "scene": "lumbreras",
+      "who": "narrador",
+      "text": "Hizo el sol para gobernar el día, y la luna y las estrellas para alumbrar la noche.",
+      "start": 93.828,
+      "dur": 5.688,
+      "startFrame": 2815,
+      "durFrame": 171
+    },
+    {
+      "id": "b15",
+      "scene": "peces",
+      "who": "dios",
+      "text": "Llénense las aguas de seres vivientes, y vuelen las aves sobre la tierra.",
+      "start": 101.816,
+      "dur": 5.592,
+      "startFrame": 3054,
+      "durFrame": 168
+    },
+    {
+      "id": "b16",
+      "scene": "peces",
+      "who": "narrador",
+      "text": "El mar se llenó de peces, y el cielo de aves de todos los colores.",
+      "start": 107.688,
+      "dur": 5.064,
+      "startFrame": 3231,
+      "durFrame": 152
+    },
+    {
+      "id": "b17",
+      "scene": "animales",
+      "who": "dios",
+      "text": "Produzca la tierra animales vivientes de toda especie.",
+      "start": 115.052,
+      "dur": 4.344,
+      "startFrame": 3452,
+      "durFrame": 130
+    },
+    {
+      "id": "b18",
+      "scene": "animales",
+      "who": "narrador",
+      "text": "Y aparecieron los animales: grandes y pequeños, mansos y salvajes.",
+      "start": 119.676,
+      "dur": 5.424,
+      "startFrame": 3590,
+      "durFrame": 163
+    },
+    {
+      "id": "b19",
+      "scene": "animales",
+      "who": "narrador",
+      "text": "Y Dios vio que era bueno.",
+      "start": 125.38,
+      "dur": 2.448,
+      "startFrame": 3761,
+      "durFrame": 73
+    },
+    {
+      "id": "b20",
+      "scene": "hombre",
+      "who": "dios",
+      "text": "Hagamos al hombre a nuestra imagen y semejanza.",
+      "start": 130.128,
+      "dur": 3.792,
+      "startFrame": 3904,
+      "durFrame": 114
+    },
+    {
+      "id": "b21",
+      "scene": "hombre",
+      "who": "narrador",
+      "text": "Y formó al hombre del polvo de la tierra, y sopló en él aliento de vida.",
+      "start": 134.2,
+      "dur": 5.088,
+      "startFrame": 4026,
+      "durFrame": 153
+    },
+    {
+      "id": "b22",
+      "scene": "hombre",
+      "who": "narrador",
+      "text": "Dios creó al hombre y a la mujer, y los bendijo. Les dio un jardín para cuidarlo.",
+      "start": 139.568,
+      "dur": 6.408,
+      "startFrame": 4187,
+      "durFrame": 192
+    },
+    {
+      "id": "b23",
+      "scene": "final",
+      "who": "narrador",
+      "text": "Y vio Dios todo lo que había hecho, y era bueno en gran manera.",
+      "start": 148.576,
+      "dur": 4.584,
+      "startFrame": 4457,
+      "durFrame": 138
+    },
+    {
+      "id": "b24",
+      "scene": "final",
+      "who": "narrador",
+      "text": "Este fue el principio de todo... y también el comienzo de tu historia.",
+      "start": 153.44,
+      "dur": 4.824,
+      "startFrame": 4603,
+      "durFrame": 145
+    },
+    {
+      "id": "b25",
+      "scene": "final",
+      "who": "narrador",
+      "text": "La Creación.",
+      "start": 158.544,
+      "dur": 1.872,
+      "startFrame": 4756,
+      "durFrame": 56
+    }
+  ]
+}

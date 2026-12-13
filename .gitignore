@@ -9,6 +9,9 @@ dist/
 build/
 *.tsbuildinfo
 
+# Caché de voz por frase (se regenera con scripts/build_audio.py)
+public/audio/beats/
+
 # Entornos
 .env
 .env.local

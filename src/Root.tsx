@@ -2,6 +2,8 @@ import { Composition } from "remotion";
 import { Video } from "./Video";
 import { VideoCartoon } from "./VideoCartoon";
 import { VideoStickman3D } from "./VideoStickman3D";
+import { LaCreacion } from "./creacion/LaCreacion";
+import timeline from "./creacion/timeline.json";
 
 // Componente raíz de Remotion.
 // Cada <Composition> es un video independiente que puedes renderizar por separado.
@@ -36,6 +38,26 @@ export const RootComponent = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+
+      {/* LA CREACIÓN · Génesis 1 (3 minutos, 16:9) */}
+      <Composition
+        id="la-creacion"
+        component={LaCreacion}
+        durationInFrames={timeline.totalFrames}
+        fps={timeline.fps}
+        width={timeline.width}
+        height={timeline.height}
+      />
+
+      {/* Misma animación en Full HD (más lenta de renderizar) */}
+      <Composition
+        id="la-creacion-1080"
+        component={LaCreacion}
+        durationInFrames={timeline.totalFrames}
+        fps={timeline.fps}
+        width={1920}
+        height={1080}
       />
     </>
   );
