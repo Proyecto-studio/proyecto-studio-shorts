@@ -18,8 +18,8 @@ on:
         default: si
         type: choice
         options:
-          - si
-          - no
+          - "si"
+          - "no"
   push:
     tags:
       - "creacion-*"
