@@ -12,6 +12,14 @@ on:
           - enviar          # manda entrega/la-creacion.mp4 tal cual
           - render-720      # re-renderiza en la nube (1280x720)
           - render-1080     # re-renderiza en la nube (1920x1080)
+      telegram:
+        description: "Enviar a Telegram al terminar"
+        required: false
+        default: si
+        type: choice
+        options:
+          - si
+          - no
   push:
     tags:
       - "creacion-*"
@@ -80,7 +88,22 @@ jobs:
           which ffprobe && ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate \
             -of default=nw=1 "$ARCHIVO" || true
 
+      - name: Publicar copia descargable
+        if: steps.plan.outputs.render == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release view render-latest >/dev/null 2>&1 || \
+            gh release create render-latest \
+              --title "La Creación · último render" \
+              --notes "Copia automática del render más reciente. Commit ${{ github.sha }}" \
+              --target "${{ github.sha }}"
+          gh release upload render-latest "${{ steps.plan.outputs.archivo }}" --clobber
+          gh release edit render-latest --notes "Copia automática del render más reciente. Commit ${{ github.sha }}"
+
       - name: Enviar a Telegram
+        if: github.event.inputs.telegram != 'no'
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

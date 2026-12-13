@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, staticFile, useCurrentFrame } from "remotion";
+import { Easing, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { C, clamp, rnd } from "./theme";
 
 /* ------------------------------------------------------------------ */
@@ -271,9 +271,10 @@ export const Entrada: React.FC<{
   children: React.ReactNode;
   scaleFrom?: number;
   dur?: number;
-}> = ({ frame, children, scaleFrom = 1.035, dur = 14 }) => {
+}> = ({ frame, children, scaleFrom = 1.014, dur = 18 }) => {
   const p = interpolate(frame, [0, dur], [0, 1], {
     extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
   });
   return (
     <div

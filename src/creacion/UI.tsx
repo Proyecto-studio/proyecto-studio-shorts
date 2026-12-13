@@ -11,8 +11,9 @@ export const Etiqueta: React.FC<{
   label: string;
   sub?: string;
   delay?: number;
+  dur?: number;
   icon?: "sol" | "ola" | "hoja" | "estrella" | "pez" | "corazon" | "libro";
-}> = ({ label, sub, delay = 4, icon = "estrella" }) => {
+}> = ({ label, sub, delay = 4, dur, icon = "estrella" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = spring({
@@ -20,6 +21,13 @@ export const Etiqueta: React.FC<{
     fps,
     config: { damping: 12, mass: 0.6, stiffness: 140 },
   });
+  // se retira antes de que empiece el fundido con la escena siguiente
+  const fadeOut = dur
+    ? interpolate(frame, [dur * fps - 14, dur * fps - 3], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
   return (
     <div
       style={{
@@ -29,7 +37,7 @@ export const Etiqueta: React.FC<{
         zIndex: 55,
         transform: `scale(${p}) rotate(-1.4deg)`,
         transformOrigin: "left center",
-        opacity: Math.min(1, p * 2),
+        opacity: Math.min(1, p * 2) * fadeOut,
         display: "flex",
         alignItems: "center",
         gap: 12,
@@ -228,11 +236,11 @@ export const ScrimSubtitulos: React.FC = () => (
       left: 0,
       right: 0,
       bottom: 0,
-      height: 200,
+      height: 176,
       zIndex: 61,
       pointerEvents: "none",
       background:
-        "linear-gradient(180deg, rgba(4,12,30,0) 0%, rgba(4,12,30,0.20) 45%, rgba(4,12,30,0.55) 100%)",
+        "linear-gradient(180deg, rgba(4,12,30,0) 0%, rgba(4,12,30,0.12) 42%, rgba(4,12,30,0.46) 100%)",
     }}
   />
 );

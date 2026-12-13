@@ -11,7 +11,7 @@ import {
 } from "remotion";
 import timeline from "./timeline.json";
 import { ESCENAS } from "./Escenas";
-import { ScrimSubtitulos, Subtitulos } from "./UI";
+import { Marca, ScrimSubtitulos, Subtitulos } from "./UI";
 import { Grano, Vineta } from "./Fx";
 import { STAGE_H, STAGE_W } from "./theme";
 
@@ -72,14 +72,14 @@ const Fonts: React.FC = () => {
   );
 };
 
-/* Pequeño flash al entrar cada escena ------------------------------ */
+/* Pequeño destello al entrar cada escena (muy suave) -------------- */
 const Transiciones: React.FC = () => {
   const frame = useCurrentFrame();
   const activa = timeline.scenes.find(
-    (s) => s.id !== "titulo" && frame >= s.startFrame && frame < s.startFrame + 9,
+    (s) => s.id !== "titulo" && frame >= s.startFrame && frame < s.startFrame + 12,
   );
   if (!activa) return null;
-  const p = (frame - activa.startFrame) / 9;
+  const p = (frame - activa.startFrame) / 12;
   return (
     <div
       style={{
@@ -88,7 +88,7 @@ const Transiciones: React.FC = () => {
         zIndex: 86,
         pointerEvents: "none",
         background: "#FFFDF2",
-        opacity: 0.16 * (1 - p),
+        opacity: 0.07 * (1 - p),
       }}
     />
   );
@@ -117,9 +117,9 @@ export const LaCreacion: React.FC = () => {
             const Comp = ESCENAS[s.id];
             if (!Comp) return null;
             const next = timeline.scenes[i + 1];
-            // Se solapa 12 frames con la escena siguiente para un crossfade suave
+            // Se solapa 18 frames con la escena siguiente para un fundido suave
             const dur = next
-              ? next.startFrame - s.startFrame + 12
+              ? next.startFrame - s.startFrame + 18
               : timeline.totalFrames - s.startFrame;
             return (
               <Sequence
@@ -133,6 +133,7 @@ export const LaCreacion: React.FC = () => {
             );
           })}
           <ScrimSubtitulos />
+          <Marca />
           <Subtitulos />
           <Vineta />
           <Grano />

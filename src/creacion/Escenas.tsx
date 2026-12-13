@@ -230,8 +230,7 @@ export const EscenaVacio: React.FC<Props> = ({ scene }) => {
       <Particulas t={t} count={26} y0={250} y1={720} speed={16} color="#7FF3E4" size={0.9} seed={9} opacity={0.55} />
       <Particulas t={t} count={14} x0={200} x1={1080} y0={80} y1={420} speed={8} color="#FFE9A8" size={0.8} seed={14} opacity={0.4} />
 
-      <Etiqueta label={scene.label} sub="TODO ESTABA EN SILENCIO" icon="libro" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="TODO ESTABA EN SILENCIO" icon="libro" />
     </Entrada>
   );
 };
@@ -340,8 +339,7 @@ export const EscenaLuz: React.FC<Props> = ({ scene }) => {
         rotate={-4}
       />
 
-      <Etiqueta label={scene.label} sub="LA LUZ Y LAS TINIEBLAS" icon="sol" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="LA LUZ Y LAS TINIEBLAS" icon="sol" />
     </Entrada>
   );
 };
@@ -448,8 +446,7 @@ export const EscenaCielo: React.FC<Props> = ({ scene }) => {
       {/* reflejos en el agua */}
       <Particulas t={t} count={18} y0={540} y1={720} speed={10} color="#C9F7FF" size={0.8} seed={8} opacity={0.6} />
 
-      <Etiqueta label={scene.label} sub="AGUAS ARRIBA Y ABAJO" icon="ola" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="AGUAS ARRIBA Y ABAJO" icon="ola" />
     </Entrada>
   );
 };
@@ -558,8 +555,7 @@ export const EscenaTierra: React.FC<Props> = ({ scene }) => {
         />
       ))}
 
-      <Etiqueta label={scene.label} sub="LAS AGUAS SE RETIRAN" icon="ola" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="LAS AGUAS SE RETIRAN" icon="ola" />
     </Entrada>
   );
 };
@@ -659,8 +655,7 @@ export const EscenaPlantas: React.FC<Props> = ({ scene }) => {
         <Particulas t={t} count={18} y0={300} y1={680} speed={12} color="#FFF3C4" size={0.9} seed={21} opacity={0.6} />
       </div>
 
-      <Etiqueta label={scene.label} sub="HIERBA, FLORES Y FRUTOS" icon="hoja" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="HIERBA, FLORES Y FRUTOS" icon="hoja" />
     </Entrada>
   );
 };
@@ -707,8 +702,7 @@ export const EscenaLumbreras: React.FC<Props> = ({ scene }) => {
 
       <Particulas t={t} count={20} y0={200} y1={600} speed={8} color="#FFE9A8" size={0.8} seed={23} opacity={0.5} />
 
-      <Etiqueta label={scene.label} sub="SOL, LUNA Y ESTRELLAS" icon="estrella" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="SOL, LUNA Y ESTRELLAS" icon="estrella" />
     </Entrada>
   );
 };
@@ -723,7 +717,10 @@ export const EscenaPeces: React.FC<Props> = ({ scene }) => {
   const t = scene.start + frame / fps;
   const b16 = B("b16").start;
 
+  // izquierda -> derecha (los peces y aves están dibujados mirando a la derecha)
   const swim = (offset: number, speed: number) => ((t * speed + offset) % 1500) - 160;
+  // derecha -> izquierda, para las especies que cruzan al revés
+  const swimIzq = (offset: number, speed: number) => 1440 - ((t * speed + offset) % 1600);
   const jumpP = clamp((t - b16 - 0.6) / 1.6);
   const jumpX = lerp(780, 980, jumpP);
   const jumpY = 350 - Math.sin(Math.PI * jumpP) * 190;
@@ -786,31 +783,37 @@ export const EscenaPeces: React.FC<Props> = ({ scene }) => {
 
         {/* peces */}
         <Pez x={swim(100, 46)} y={115} s={0.95} color="#FF8A5B" color2="#FFB84D" fase={1} />
-        <Pez x={swim(620, 34)} y={190} s={0.8} color="#FFD34D" color2="#FF8A00" flip fase={2} />
+        <Pez x={swimIzq(620, 34)} y={190} s={0.8} color="#FFD34D" color2="#FF8A00" flip fase={2} />
         <Pez x={swim(950, 58)} y={250} s={1.05} color="#8A6CFF" color2="#B9A6FF" fase={3} />
-        <Pez x={swim(1240, 40)} y={160} s={0.7} color="#54C8FF" color2="#2D8CF0" flip fase={4} />
+        <Pez x={swimIzq(1240, 40)} y={160} s={0.7} color="#54C8FF" color2="#2D8CF0" flip fase={4} />
 
         <Mar y={-10} t={t} color="#54C8FF" color2="#C9F7FF" height={80} z={6} opacity={0.9} />
       </div>
 
-      {/* pez saltando */}
+      {/* pez saltando: gira sobre sí mismo siguiendo el arco */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           zIndex: 12,
           opacity: jumpP > 0 && jumpP < 1 ? 1 : 0,
-          transform: `rotate(${lerp(-18, 24, jumpP)}deg)`,
         }}
       >
-        <Pez x={jumpX} y={jumpY} s={1.05} color="#FF8A5B" color2="#FFD34D" fase={5} />
+        <Pez
+          x={jumpX}
+          y={jumpY}
+          s={1.05}
+          rot={lerp(-48, 56, jumpP)}
+          color="#FF8A5B"
+          color2="#FFD34D"
+          fase={5}
+        />
       </div>
 
       {/* destellos del agua */}
       <Particulas t={t} count={14} y0={326} y1={334} speed={0} color="#FFFFFF" size={0.9} seed={44} opacity={0.8} />
 
-      <Etiqueta label={scene.label} sub="VIDA EN EL MAR Y EN EL CIELO" icon="pez" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="VIDA EN EL MAR Y EN EL CIELO" icon="pez" />
     </Entrada>
   );
 };
@@ -826,10 +829,10 @@ export const EscenaAnimales: React.FC<Props> = ({ scene }) => {
   const b18 = B("b18").start;
 
   const animals = [
-    { delay: 0.4, node: (s: number, hop: number) => <Leon x={240} y={600 - hop} s={0.85 * s} /> },
-    { delay: 1.6, node: (s: number, hop: number) => <Elefante x={580} y={602 - hop} s={0.8 * s} /> },
-    { delay: 2.9, node: (s: number, hop: number) => <Tortuga x={840} y={610 - hop} s={0.9 * s} /> },
-    { delay: 4.1, node: (s: number, hop: number) => <Oveja x={1030} y={600 - hop} s={0.8 * s} /> },
+    { delay: 0.4, node: (s: number, hop: number) => <Leon x={240} y={586 - hop} s={0.85 * s} /> },
+    { delay: 1.6, node: (s: number, hop: number) => <Elefante x={580} y={590 - hop} s={0.8 * s} /> },
+    { delay: 2.9, node: (s: number, hop: number) => <Tortuga x={840} y={596 - hop} s={0.9 * s} /> },
+    { delay: 4.1, node: (s: number, hop: number) => <Oveja x={1030} y={586 - hop} s={0.8 * s} /> },
   ];
 
   return (
@@ -872,8 +875,7 @@ export const EscenaAnimales: React.FC<Props> = ({ scene }) => {
 
       <Particulas t={t} count={14} y0={300} y1={600} speed={10} color="#FFF3C4" size={0.8} seed={26} opacity={0.45} />
 
-      <Etiqueta label={scene.label} sub="SERES VIVIENTES DE TODA ESPECIE" icon="corazon" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="SERES VIVIENTES DE TODA ESPECIE" icon="corazon" />
     </Entrada>
   );
 };
@@ -975,12 +977,11 @@ export const EscenaHombre: React.FC<Props> = ({ scene }) => {
       {/* Adán */}
       <Personaje
         x={520}
-        y={664}
-        scale={0.92 * adamP}
+        y={596}
+        scale={0.84 * adamP}
         tipo="adam"
         tela="#FFF1CE"
         hablando={t > adamAt + 0.4 && t < adamAt + 3}
-        saludo={t > evaAt + 0.4}
         mirar={t > evaAt ? 1 : 0}
         fase={1}
       />
@@ -988,9 +989,9 @@ export const EscenaHombre: React.FC<Props> = ({ scene }) => {
       {/* Eva */}
       {evaP > 0 ? (
         <Personaje
-          x={770}
-          y={668}
-          scale={0.9 * evaP}
+          x={790}
+          y={600}
+          scale={0.82 * evaP}
           tipo="eva"
           tela="#DFF6D0"
           pelo="#8E4B2A"
@@ -1028,8 +1029,7 @@ export const EscenaHombre: React.FC<Props> = ({ scene }) => {
 
       <Particulas t={t} count={20} y0={300} y1={660} speed={10} color="#FFF3C4" size={0.8} seed={29} opacity={0.5} />
 
-      <Etiqueta label={scene.label} sub="A IMAGEN Y SEMEJANZA" icon="corazon" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label={scene.label} sub="A IMAGEN Y SEMEJANZA" icon="corazon" />
     </Entrada>
   );
 };
@@ -1049,7 +1049,8 @@ export const EscenaFinal: React.FC<Props> = ({ scene }) => {
   const recapOn = clamp((t - recapAt) / 0.7);
   const endOn = clamp((t - endAt) / 0.9);
   const fadeOut = 1 - clamp((t - fadeAt) / 1.6);
-  const zoom = 1.08 - 0.08 * clamp((t - scene.start) / 9);
+  // acercamiento muy lento y constante, sin salto al inicio
+  const zoom = 1 + 0.028 * clamp((t - scene.start) / scene.dur);
 
   const pills = [
     { n: "1", t: "LUZ", c: "#FFD34D" },
@@ -1085,20 +1086,19 @@ export const EscenaFinal: React.FC<Props> = ({ scene }) => {
         <Arbusto x={860} y={650} s={0.7} />
 
         {/* pareja */}
-        <Personaje x={570} y={690} scale={0.72} tipo="adam" tela="#FFF1CE" saludo mirar={1} fase={0.7} />
-        <Personaje x={700} y={692} scale={0.7} tipo="eva" tela="#DFF6D0" pelo="#8E4B2A" saludo mirar={-1} fase={3} />
+        <Personaje x={552} y={626} scale={0.78} tipo="adam" tela="#FFF1CE" mirar={1} fase={0.7} />
+        <Personaje x={730} y={630} scale={0.76} tipo="eva" tela="#DFF6D0" pelo="#8E4B2A" mirar={-1} fase={3} />
 
-        <Leon x={205} y={586} s={0.72} />
-        <Oveja x={1060} y={600} s={0.66} />
-        <Tortuga x={875} y={610} s={0.62} />
+        <Leon x={205} y={576} s={0.72} />
+        <Oveja x={1060} y={588} s={0.66} />
+        <Tortuga x={875} y={596} s={0.62} />
         <Mariposa x={460 + Math.sin(t) * 30} y={500} s={0.7} color="#FFD34D" fase={1} />
         <Mariposa x={800 + Math.cos(t) * 30} y={470} s={0.6} color="#FF8FB1" fase={2} />
 
         <Particulas t={t} count={20} y0={250} y1={670} speed={9} color="#FFF3C4" size={0.9} seed={31} opacity={0.6} />
       </div>
 
-      <Etiqueta label="Y ERA BUENO" sub="GÉNESIS 1 · 31" icon="corazon" />
-      <Marca />
+      <Etiqueta dur={scene.dur} label="Y ERA BUENO" sub="GÉNESIS 1 · 31" icon="corazon" />
 
       {/* repaso */}
       <div
