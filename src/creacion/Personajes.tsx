@@ -3,7 +3,7 @@ import { useCurrentFrame } from "remotion";
 
 /* ------------------------------------------------------------------ */
 /* Personaje redondo estilo "Board Kings" (sin orejas de conejo)       */
-/* Cabeza enorme, torso pequeño, brazos con manoplas y piernas cortas  */
+/* Cabeza enorme tipo haba, ojos negros grandes, cuerpo mínimo         */
 /* ------------------------------------------------------------------ */
 
 export type PersonajeProps = {
@@ -43,16 +43,16 @@ export const Personaje: React.FC<PersonajeProps> = ({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const f = frame + fase * 53;
 
-  const bob = Math.sin(f / 18) * 3;
-  const tilt = Math.sin(f / 52 + fase) * 2;
-  const swing = Math.sin(f / 15 + fase) * 7;
+  const bob = Math.sin(f / 19) * 3;
+  const tilt = Math.sin(f / 54 + fase) * 1.8;
+  const swing = Math.sin(f / 16 + fase) * 6;
   const jump = saltar ? -Math.abs(Math.sin(f / 10)) * 26 : 0;
 
   const blinkCycle = (f + fase * 77) % 108;
-  const blink = blinkCycle < 6 ? 0.1 : 1;
+  const blink = blinkCycle < 6 ? 0.08 : 1;
 
-  const talk = hablando ? 0.4 + 0.6 * Math.abs(Math.sin(f / 4.2)) : 0;
-  const eyeShift = mirar * 8;
+  const talk = hablando ? 0.35 + 0.65 * Math.abs(Math.sin(f / 4.2)) : 0;
+  const eyeShift = mirar * 9;
 
   const esEva = tipo === "eva";
 
@@ -70,165 +70,186 @@ export const Personaje: React.FC<PersonajeProps> = ({
     >
       <svg viewBox="0 0 320 420" width="100%" height="100%" style={{ overflow: "visible" }}>
         <defs>
-          <radialGradient id={`piel${uid}`} cx="34%" cy="22%" r="88%">
-            <stop offset="0%" stopColor="#FFE8CE" />
-            <stop offset="46%" stopColor={piel} />
-            <stop offset="100%" stopColor="#D8966A" />
+          <radialGradient id={`piel${uid}`} cx="33%" cy="20%" r="92%">
+            <stop offset="0%" stopColor="#FFEBD6" />
+            <stop offset="42%" stopColor={piel} />
+            <stop offset="86%" stopColor="#E3A374" />
+            <stop offset="100%" stopColor="#C9825C" />
           </radialGradient>
           <linearGradient id={`tela${uid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#FFFFFF" />
-            <stop offset="42%" stopColor={tela} />
-            <stop offset="100%" stopColor="#D9BE92" />
+            <stop offset="46%" stopColor={tela} />
+            <stop offset="100%" stopColor="#D8BC8E" />
           </linearGradient>
-          <linearGradient id={`pelo${uid}`} x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={`pelo${uid}`} x1="0" y1="0" x2="0.3" y2="1">
             <stop offset="0%" stopColor={pelo} />
-            <stop offset="100%" stopColor="#4E2C18" />
+            <stop offset="72%" stopColor="#5A3419" />
+            <stop offset="100%" stopColor="#43240F" />
+          </linearGradient>
+          <linearGradient id={`piel${uid}luz`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
           <radialGradient id={`sombra${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(20,20,40,0.32)" />
-            <stop offset="100%" stopColor="rgba(20,20,40,0)" />
+            <stop offset="0%" stopColor="rgba(16,18,40,0.38)" />
+            <stop offset="100%" stopColor="rgba(16,18,40,0)" />
           </radialGradient>
         </defs>
 
         {/* sombra en el suelo */}
-        <ellipse cx={160} cy={402} rx={88} ry={16} fill={`url(#sombra${uid})`} />
+        <ellipse cx={160} cy={404} rx={94} ry={16} fill={`url(#sombra${uid})`} />
 
         <g transform={`translate(0 ${bob + jump})`}>
-          {/* piernas cortas y zapatos */}
-          <rect x={127} y={312} width={30} height={54} rx={15} fill={piel} />
-          <rect x={163} y={312} width={30} height={54} rx={15} fill={piel} />
-          <ellipse cx={139} cy={374} rx={26} ry={17} fill="#7C5136" />
-          <ellipse cx={139} cy={368} rx={19} ry={9} fill="#96633F" />
-          <ellipse cx={181} cy={374} rx={26} ry={17} fill="#7C5136" />
-          <ellipse cx={181} cy={368} rx={19} ry={9} fill="#96633F" />
-
           {/* pelo largo detrás (Eva) */}
           {esEva ? (
             <>
-              <ellipse cx={160} cy={204} rx={130} ry={158} fill={`url(#pelo${uid})`} />
-              <rect x={26} y={150} width={42} height={190} rx={21} fill={pelo} />
-              <rect x={252} y={150} width={42} height={190} rx={21} fill={pelo} />
+              <ellipse cx={160} cy={204} rx={128} ry={154} fill={`url(#pelo${uid})`} />
+              <path d="M34 156 Q18 258 32 338 Q38 356 58 352 Q74 348 70 328 Q56 252 60 168 Z" fill={pelo} />
+              <path d="M286 156 Q302 258 288 338 Q282 356 262 352 Q246 348 250 328 Q264 252 260 168 Z" fill={pelo} />
             </>
           ) : null}
 
+          {/* piernas cortas y zapatos */}
+          <rect x={127} y={306} width={32} height={58} rx={16} fill={piel} />
+          <rect x={161} y={306} width={32} height={58} rx={16} fill={piel} />
+          <ellipse cx={140} cy={382} rx={30} ry={17} fill="#6E4429" />
+          <ellipse cx={140} cy={375} rx={23} ry={10} fill="#9A6240" />
+          <ellipse cx={180} cy={382} rx={30} ry={17} fill="#6E4429" />
+          <ellipse cx={180} cy={375} rx={23} ry={10} fill="#9A6240" />
+
+          {/* sombra de la cabeza sobre el cuerpo */}
+          <ellipse cx={160} cy={268} rx={72} ry={14} fill="#6B3A1E" opacity={0.16} />
+
           {/* torso: túnica acampanada */}
+          <path d="M99 258 Q160 240 221 258 L233 342 Q160 361 87 342 Z" fill={`url(#tela${uid})`} />
           <path
-            d="M105 258 Q160 240 215 258 L227 338 Q160 357 93 338 Z"
-            fill={`url(#tela${uid})`}
-          />
-          <path
-            d="M93 338 Q160 357 227 338 L225 348 Q160 367 95 348 Z"
-            fill="#C9A26B"
-            opacity={0.45}
+            d="M87 342 Q160 361 233 342 L231 352 Q160 371 89 352 Z"
+            fill="#C49A62"
+            opacity={0.4}
           />
 
           {/* mangas */}
-          <ellipse cx={110} cy={272} rx={19} ry={17} fill={tela} />
-          <ellipse cx={210} cy={272} rx={19} ry={17} fill={tela} />
+          <ellipse cx={104} cy={276} rx={20} ry={18} fill={tela} />
+          <ellipse cx={216} cy={276} rx={20} ry={18} fill={tela} />
 
           {/* cuello de la túnica */}
           <path
-            d="M135 256 Q160 277 185 256"
+            d="M134 256 Q160 278 186 256"
             fill="none"
             stroke="#C9A26B"
             strokeWidth={5.5}
             strokeLinecap="round"
-            opacity={0.9}
+            opacity={0.85}
           />
 
           {/* fajín */}
-          <rect x={99} y={317} width={122} height={14} rx={7} fill="#C98A4B" />
-          <circle cx={160} cy={324} r={6.5} fill="#FFD34D" />
-          <circle cx={160} cy={324} r={3} fill="#E8A93B" />
+          <rect x={95} y={316} width={130} height={15} rx={7.5} fill="#C98A4B" />
+          <circle cx={160} cy={323} r={7} fill="#FFD34D" />
+          <circle cx={160} cy={323} r={3.2} fill="#E8A93B" />
 
-          {/* cabeza */}
+          {/* orejas humanas redondas (nunca de conejo) */}
+          <circle cx={44} cy={170} r={18} fill={piel} />
+          <circle cx={276} cy={170} r={18} fill={piel} />
+          <circle cx={46} cy={170} r={9} fill="#DE9668" opacity={0.5} />
+          <circle cx={274} cy={170} r={9} fill="#DE9668" opacity={0.5} />
+
+          {/* cabeza tipo haba */}
           <g transform={`rotate(${tilt} 160 250)`}>
-            {/* orejas (humanas, redondas) */}
-            <circle cx={52} cy={166} r={18} fill={piel} />
-            <circle cx={268} cy={166} r={18} fill={piel} />
-            <circle cx={54} cy={166} r={9} fill="#E09B70" opacity={0.55} />
-            <circle cx={266} cy={166} r={9} fill="#E09B70" opacity={0.55} />
+            <path
+              d="M56 122 C56 60 104 26 160 26 C216 26 264 60 264 122 C264 196 220 266 160 266 C100 266 56 196 56 122 Z"
+              fill={`url(#piel${uid})`}
+            />
 
-            {/* cara */}
-            <ellipse cx={160} cy={152} rx={112} ry={107} fill={`url(#piel${uid})`} />
-
-            {/* brillo de la cabeza */}
+            {/* luz de borde */}
+            <path
+              d="M70 100 C82 56 116 32 156 30"
+              stroke="#FFF7E2"
+              strokeWidth={9}
+              fill="none"
+              strokeLinecap="round"
+              opacity={0.45}
+            />
+            <path
+              d="M258 132 C252 194 220 244 176 260"
+              stroke="#FFD9A8"
+              strokeWidth={8}
+              fill="none"
+              strokeLinecap="round"
+              opacity={0.26}
+            />
             <ellipse
               cx={116}
-              cy={98}
-              rx={36}
-              ry={21}
+              cy={92}
+              rx={34}
+              ry={19}
               fill="#FFFFFF"
-              opacity={0.26}
-              transform="rotate(-22 116 98)"
+              opacity={0.18}
+              transform="rotate(-22 116 92)"
             />
 
             {/* pelo */}
             {esEva ? (
               <path
-                d="M47 150 C43 74 96 30 160 30 C224 30 277 74 273 150 C262 112 238 92 208 104 C190 112 178 96 158 100 C130 106 108 120 96 158 C88 174 58 172 47 150 Z"
+                d="M48 140 C42 64 96 22 160 22 C224 22 278 64 272 140 C260 104 236 86 206 98 C188 105 174 90 154 94 C126 100 104 116 92 152 C84 168 56 162 48 140 Z"
                 fill={`url(#pelo${uid})`}
               />
             ) : (
               <path
-                d="M49 152 C45 78 98 32 160 32 C222 32 275 78 271 152 C258 112 232 92 202 102 C184 108 172 94 150 98 C122 104 104 118 92 156 C84 172 58 172 49 152 Z"
+                d="M50 142 C44 66 98 24 160 24 C222 24 276 66 270 142 C256 106 230 88 200 98 C182 104 170 90 148 94 C120 100 102 116 90 154 C82 170 56 162 50 142 Z"
                 fill={`url(#pelo${uid})`}
               />
             )}
 
-            {/* mechones laterales de Eva, delante de las orejas */}
+            {/* mechones laterales de Eva */}
             {esEva ? (
               <>
-                <path d="M48 132 Q36 214 54 300 Q68 304 76 292 Q60 214 68 136 Z" fill={pelo} />
-                <path d="M272 132 Q284 214 266 300 Q252 304 244 292 Q260 214 252 136 Z" fill={pelo} />
+                <path d="M52 118 Q38 200 48 292 Q52 308 66 304 Q76 300 72 286 Q62 210 70 126 Z" fill={pelo} />
+                <path d="M268 118 Q282 200 272 292 Q268 308 254 304 Q244 300 248 286 Q258 210 250 126 Z" fill={pelo} />
               </>
             ) : null}
 
             {/* mejillas */}
-            <ellipse cx={100} cy={186} rx={23} ry={12} fill="#FF7E9D" opacity={0.34} />
-            <ellipse cx={220} cy={186} rx={23} ry={12} fill="#FF7E9D" opacity={0.34} />
+            <ellipse cx={80} cy={202} rx={23} ry={12} fill="#FF7E9D" opacity={0.3} />
+            <ellipse cx={240} cy={202} rx={23} ry={12} fill="#FF7E9D" opacity={0.3} />
 
-            {/* ojos negros grandes */}
+            {/* ojos negros grandes, sin nariz */}
             <g transform={`translate(${eyeShift} 0)`}>
-              <g transform={`translate(122 156) scale(1 ${blink})`}>
-                <ellipse cx={0} cy={0} rx={17.5} ry={26} fill="#221A33" />
-                <circle cx={-5.5} cy={-9} r={5.4} fill="#FFFFFF" opacity={0.95} />
-                <circle cx={6.5} cy={9} r={2.5} fill="#FFFFFF" opacity={0.5} />
+              <g transform={`translate(118 168) scale(1 ${blink})`}>
+                <ellipse cx={0} cy={0} rx={26} ry={36} fill="#191423" />
+                <circle cx={-7} cy={-11} r={5.6} fill="#FFFFFF" opacity={0.92} />
+                <circle cx={8} cy={13} r={2.4} fill="#FFFFFF" opacity={0.35} />
               </g>
-              <g transform={`translate(198 156) scale(1 ${blink})`}>
-                <ellipse cx={0} cy={0} rx={17.5} ry={26} fill="#221A33" />
-                <circle cx={-5.5} cy={-9} r={5.4} fill="#FFFFFF" opacity={0.95} />
-                <circle cx={6.5} cy={9} r={2.5} fill="#FFFFFF" opacity={0.5} />
+              <g transform={`translate(202 168) scale(1 ${blink})`}>
+                <ellipse cx={0} cy={0} rx={26} ry={36} fill="#191423" />
+                <circle cx={-7} cy={-11} r={5.6} fill="#FFFFFF" opacity={0.92} />
+                <circle cx={8} cy={13} r={2.4} fill="#FFFFFF" opacity={0.35} />
               </g>
             </g>
 
             {/* cejas */}
             <path
-              d={triste ? "M106 120 Q122 110 140 118" : "M106 122 Q122 110 140 119"}
+              d={triste ? "M92 120 Q110 108 132 118" : "M94 122 Q112 110 132 118"}
               stroke="#5B3722"
               strokeWidth={5}
               strokeLinecap="round"
               fill="none"
-              opacity={0.65}
+              opacity={0.5}
             />
             <path
-              d={triste ? "M180 118 Q198 110 214 120" : "M180 119 Q198 110 214 122"}
+              d={triste ? "M188 118 Q210 108 228 120" : "M188 118 Q208 110 226 122"}
               stroke="#5B3722"
               strokeWidth={5}
               strokeLinecap="round"
               fill="none"
-              opacity={0.65}
+              opacity={0.5}
             />
 
-            {/* naricita */}
-            <ellipse cx={160} cy={181} rx={7.5} ry={5.5} fill="#E0A47A" opacity={0.85} />
-
-            {/* boca */}
+            {/* boca pequeña */}
             {hablando ? (
-              <ellipse cx={160} cy={202} rx={13} ry={4 + 9 * talk} fill="#4A2318" />
+              <ellipse cx={160} cy={218} rx={14} ry={4 + 9 * talk} fill="#4A2318" />
             ) : triste ? (
               <path
-                d="M147 208 Q160 198 173 208"
+                d="M147 224 Q160 214 173 224"
                 stroke="#4A2318"
                 strokeWidth={5}
                 fill="none"
@@ -236,7 +257,7 @@ export const Personaje: React.FC<PersonajeProps> = ({
               />
             ) : (
               <path
-                d="M145 199 Q160 214 175 199"
+                d="M146 216 Q160 229 174 216"
                 stroke="#4A2318"
                 strokeWidth={5.5}
                 fill="none"
@@ -246,7 +267,7 @@ export const Personaje: React.FC<PersonajeProps> = ({
 
             {/* flor en el pelo (Eva) */}
             {esEva ? (
-              <g transform="translate(252 82)">
+              <g transform="translate(252 78)">
                 {[0, 72, 144, 216, 288].map((a) => (
                   <ellipse
                     key={a}
@@ -263,16 +284,20 @@ export const Personaje: React.FC<PersonajeProps> = ({
             ) : null}
           </g>
 
-          {/* brazos con manoplas (delante del cuerpo) */}
-          <g transform={`translate(${saludo ? 96 : 108} 270) rotate(${saludo ? -96 : 16 + swing} 0 0)`}>
-            <rect x={-12} y={-4} width={24} height={66} rx={12} fill={piel} />
-            <circle cx={0} cy={70} r={15} fill={piel} />
-            <circle cx={-4} cy={66} r={4} fill="#FFFFFF" opacity={0.18} />
+          {/* brazos con manoplas, delante del cuerpo */}
+          <g
+            transform={`translate(${saludo ? 92 : 96} 274) rotate(${saludo ? -108 : 21 + swing} 0 0)`}
+          >
+            <rect x={-14} y={-8} width={28} height={64} rx={14} fill={piel} />
+            <circle cx={0} cy={68} r={17} fill={piel} />
+            <circle cx={-10} cy={60} r={8} fill={piel} />
+            <circle cx={-6} cy={62} r={4.5} fill="#FFFFFF" opacity={0.18} />
           </g>
-          <g transform={`translate(212 270) rotate(${-16 - swing} 0 0)`}>
-            <rect x={-12} y={-4} width={24} height={66} rx={12} fill={piel} />
-            <circle cx={0} cy={70} r={15} fill={piel} />
-            <circle cx={-4} cy={66} r={4} fill="#FFFFFF" opacity={0.18} />
+          <g transform={`translate(224 274) rotate(${-21 - swing} 0 0)`}>
+            <rect x={-14} y={-8} width={28} height={64} rx={14} fill={piel} />
+            <circle cx={0} cy={68} r={17} fill={piel} />
+            <circle cx={10} cy={60} r={8} fill={piel} />
+            <circle cx={-6} cy={62} r={4.5} fill="#FFFFFF" opacity={0.18} />
           </g>
         </g>
       </svg>

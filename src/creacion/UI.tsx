@@ -10,16 +10,17 @@ import { C, FONT } from "./theme";
 export const Etiqueta: React.FC<{
   label: string;
   sub?: string;
+  tag?: string;
   delay?: number;
   dur?: number;
   icon?: "sol" | "ola" | "hoja" | "estrella" | "pez" | "corazon" | "libro";
-}> = ({ label, sub, delay = 4, dur, icon = "estrella" }) => {
+}> = ({ label, sub, tag, delay = 4, dur, icon = "estrella" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const p = spring({
     frame: frame - delay,
     fps,
-    config: { damping: 12, mass: 0.6, stiffness: 140 },
+    config: { damping: 11, mass: 0.55, stiffness: 150 },
   });
   // se retira antes de que empiece el fundido con la escena siguiente
   const fadeOut = dur
@@ -32,48 +33,108 @@ export const Etiqueta: React.FC<{
     <div
       style={{
         position: "absolute",
-        left: 40,
-        top: 34,
+        left: 34,
+        top: 26,
         zIndex: 55,
-        transform: `scale(${p}) rotate(-1.4deg)`,
-        transformOrigin: "left center",
         opacity: Math.min(1, p * 2) * fadeOut,
-        display: "flex",
-        alignItems: "center",
-        gap: 12,
-        padding: "10px 22px 10px 14px",
-        borderRadius: 999,
-        background: "linear-gradient(180deg, #FFF4C8 0%, #FFC53D 100%)",
-        border: "4px solid #8A4B00",
-        boxShadow: "0 7px 0 #8A4B00, 0 14px 24px rgba(0,0,0,0.28)",
+        transform: `translateY(${(1 - p) * -30}px)`,
       }}
     >
-      <Icono tipo={icon} />
-      <div style={{ display: "flex", flexDirection: "column", lineHeight: 1 }}>
-        <span
-          style={{
-            fontFamily: FONT.display,
-            fontWeight: 700,
-            fontSize: 24,
-            color: "#5C2C00",
-            letterSpacing: 0.6,
-          }}
-        >
-          {label}
-        </span>
-        {sub ? (
-          <span
+      <div style={{ transform: "skewX(-9deg) rotate(-1.4deg)", transformOrigin: "left center" }}>
+        {tag ? (
+          <div
             style={{
-              fontFamily: FONT.body,
-              fontWeight: 800,
-              fontSize: 13,
-              color: "#8A4B00",
-              marginTop: 3,
-              letterSpacing: 1.2,
+              display: "inline-block",
+              marginLeft: 14,
+              marginBottom: 6,
+              padding: "5px 16px 6px",
+              background: "linear-gradient(180deg, #FFF3C4 0%, #FFC53D 100%)",
+              border: "3px solid #8A4B00",
+              borderRadius: 5,
+              boxShadow: "0 5px 0 #8A4B00, 0 10px 18px rgba(0,0,0,0.3)",
             }}
           >
-            {sub}
+            <span
+              style={{
+                fontFamily: FONT.body,
+                fontWeight: 900,
+                fontSize: 15,
+                letterSpacing: 3,
+                color: "#4A1E00",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {tag.toUpperCase()}
+            </span>
+          </div>
+        ) : null}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            padding: "11px 34px 14px 18px",
+            background: "linear-gradient(180deg, #FF3D6E 0%, #D3164B 100%)",
+            border: "3px solid #8E0B33",
+            borderRadius: 7,
+            boxShadow: "0 8px 0 #7C0029, 0 20px 34px rgba(0,0,0,0.38)",
+          }}
+        >
+          <div
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: "50%",
+              background: "radial-gradient(circle at 35% 30%, #FFFFFF 0%, #FFE082 55%, #FFB300 100%)",
+              border: "3px solid #8A4B00",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              boxShadow: "0 3px 0 rgba(90,0,25,0.45)",
+              flexShrink: 0,
+            }}
+          >
+            <Icono tipo={icon} />
+          </div>
+          <span
+            style={{
+              fontFamily: FONT.display,
+              fontWeight: 700,
+              fontSize: 37,
+              lineHeight: 1,
+              color: "#FFFFFF",
+              letterSpacing: 0.8,
+              textShadow: "0 3px 0 rgba(100,0,28,0.55)",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {label.toUpperCase()}
           </span>
+        </div>
+        {sub ? (
+          <div
+            style={{
+              display: "inline-block",
+              marginLeft: 22,
+              marginTop: 7,
+              padding: "3px 12px",
+              background: "rgba(8,20,44,0.55)",
+              borderRadius: 4,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: FONT.body,
+                fontWeight: 900,
+                fontSize: 13,
+                letterSpacing: 2.6,
+                color: "#FFF3C4",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {sub.toUpperCase()}
+            </span>
+          </div>
         ) : null}
       </div>
     </div>

@@ -263,6 +263,96 @@ export const Ondas: React.FC<{
 };
 
 /* ------------------------------------------------------------------ */
+/* Primer plano desenfocado (profundidad de 3 capas)                   */
+/* ------------------------------------------------------------------ */
+
+export const PrimerPlano: React.FC<{
+  t: number;
+  tipo?: "verde" | "agua" | "noche" | "flores";
+  opacity?: number;
+  z?: number;
+}> = ({ t, tipo = "verde", opacity = 0.75, z = 46 }) => {
+  const paleta =
+    tipo === "agua"
+      ? { a: "#07546F", b: "#0B7E96", luz: "#31D6C4" }
+      : tipo === "noche"
+        ? { a: "#0A1733", b: "#122A4E", luz: "#2D8CF0" }
+        : tipo === "flores"
+          ? { a: "#237A45", b: "#2F8F46", luz: "#8BE05A" }
+          : { a: "#1F6B33", b: "#2F8F46", luz: "#8BE05A" };
+
+  const hoja = (cx: number, cy: number, rx: number, ry: number, rot: number, fill: string, k: string) => (
+    <ellipse key={k} cx={cx} cy={cy} rx={rx} ry={ry} fill={fill} transform={`rotate(${rot} ${cx} ${cy})`} />
+  );
+
+  const lados = [0, 1];
+  return (
+    <div style={{ position: "absolute", inset: 0, zIndex: z, pointerEvents: "none", opacity }}>
+      {lados.map((lado) => {
+        const espejo = lado === 1;
+        const flot = Math.sin(t * 0.7 + lado * 1.7) * 6;
+        return (
+          <div
+            key={lado}
+            style={{
+              position: "absolute",
+              bottom: -80 + flot,
+              left: espejo ? undefined : -90,
+              right: espejo ? -90 : undefined,
+              width: 460,
+              height: 300,
+              filter: "blur(6px)",
+              transform: `scaleX(${espejo ? -1 : 1}) rotate(${espejo ? 4 : -4}deg)`,
+              transformOrigin: "bottom center",
+            }}
+          >
+            <svg viewBox="0 0 460 300" width="100%" height="100%">
+              {hoja(90, 230, 110, 70, -18, paleta.a, "a1")}
+              {hoja(190, 258, 96, 60, 12, paleta.b, "a2")}
+              {hoja(292, 236, 86, 54, -8, paleta.a, "a3")}
+              {hoja(370, 262, 90, 58, 16, paleta.b, "a4")}
+              {hoja(150, 208, 58, 30, -28, paleta.luz, "b1")}
+              {hoja(248, 214, 52, 26, 18, paleta.luz, "b2")}
+              {hoja(336, 222, 44, 22, -12, paleta.luz, "b3")}
+              {tipo === "flores" ? (
+                <>
+                  {hoja(120, 186, 16, 12, 0, "#FF7E9D", "f1")}
+                  {hoja(212, 176, 14, 10, 20, "#FFC53D", "f2")}
+                  {hoja(318, 190, 15, 11, -16, "#FF7E9D", "f3")}
+                </>
+              ) : null}
+            </svg>
+          </div>
+        );
+      })}
+
+      {/* motas de bokeh */}
+      {new Array(6).fill(0).map((_, i) => {
+        const x = 90 + ((i * 227) % 1100) + Math.sin(t * 0.35 + i) * 16;
+        const y = 90 + ((i * 151) % 380) + Math.cos(t * 0.28 + i * 1.3) * 14;
+        const r = 10 + (i % 3) * 9;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: x,
+              top: y,
+              width: r * 2,
+              height: r * 2,
+              borderRadius: "50%",
+              background: `radial-gradient(circle, ${paleta.luz}88 0%, ${paleta.luz}00 70%)`,
+              filter: "blur(2px)",
+              opacity: 0.35 + 0.2 * Math.abs(Math.sin(t * 0.6 + i)),
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
 /* Entrada de escena                                                   */
 /* ------------------------------------------------------------------ */
 
@@ -271,18 +361,27 @@ export const Entrada: React.FC<{
   children: React.ReactNode;
   scaleFrom?: number;
   dur?: number;
-}> = ({ frame, children, scaleFrom = 1.014, dur = 18 }) => {
+  total?: number;
+  push?: number;
+  grade?: boolean;
+}> = ({ frame, children, scaleFrom = 1.014, dur = 18, total, push = 0.02, grade = true }) => {
   const p = interpolate(frame, [0, dur], [0, 1], {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
+  // acercamiento muy lento durante toda la escena (cámara viva, sin cortes)
+  const q = total
+    ? interpolate(frame, [0, total], [0, 1], { extrapolateRight: "clamp" })
+    : 0;
+  const scale = (1 - (1 - p) * (scaleFrom - 1)) * (1 + push * q);
   return (
     <div
       style={{
         position: "absolute",
         inset: 0,
         opacity: p,
-        transform: `scale(${1 - (1 - p) * (scaleFrom - 1)})`,
+        transform: `scale(${scale})`,
+        filter: grade ? "saturate(1.12) contrast(1.045)" : undefined,
       }}
     >
       {children}

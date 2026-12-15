@@ -2,7 +2,7 @@ import React from "react";
 import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import timeline from "./timeline.json";
 import { C, clamp, lerp, rnd } from "./theme";
-import { Entrada, Estrellas, Particulas, Rayos, Destello, Ondas, Vineta, Resplandor, Bruma } from "./Fx";
+import { Entrada, Estrellas, Particulas, Rayos, Destello, Ondas, Vineta, Resplandor, Bruma, PrimerPlano } from "./Fx";
 import { Arbol, Arcoiris, Arbusto, Colina, Flor, Luna, Mar, Montana, Nube, Rotulo, Sol, EstrellaCute } from "./Escenario";
 import { Ave, Elefante, Leon, Mariposa, Oveja, Pez, Tortuga } from "./Animales";
 import { OrbeDios, Personaje } from "./Personajes";
@@ -47,7 +47,7 @@ export const EscenaTitulo: React.FC<Props> = ({ scene }) => {
   const letters = "LA CREACIÓN".normalize("NFC").split("");
 
   return (
-    <Entrada frame={frame} scaleFrom={1.06}>
+    <Entrada frame={frame} total={scene.dur * fps} scaleFrom={1.06}>
       <div
         style={{
           position: "absolute",
@@ -194,7 +194,7 @@ export const EscenaVacio: React.FC<Props> = ({ scene }) => {
   const breathe = Math.sin(t * 0.7) * 22;
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div
         style={{
           position: "absolute",
@@ -230,6 +230,7 @@ export const EscenaVacio: React.FC<Props> = ({ scene }) => {
       <Particulas t={t} count={26} y0={250} y1={720} speed={16} color="#7FF3E4" size={0.9} seed={9} opacity={0.55} />
       <Particulas t={t} count={14} x0={200} x1={1080} y0={80} y1={420} speed={8} color="#FFE9A8" size={0.8} seed={14} opacity={0.4} />
 
+      <PrimerPlano t={t} tipo="noche" opacity={0.5} />
       <Etiqueta dur={scene.dur} label={scene.label} sub="TODO ESTABA EN SILENCIO" icon="libro" />
     </Entrada>
   );
@@ -251,7 +252,7 @@ export const EscenaLuz: React.FC<Props> = ({ scene }) => {
   const nomP = pop(frame, fps, Math.round((B("b06").start - scene.start) * fps), 12);
 
   return (
-    <Entrada frame={frame} scaleFrom={1.04}>
+    <Entrada frame={frame} total={scene.dur * fps} scaleFrom={1.04}>
       {/* noche base */}
       <div
         style={{
@@ -339,7 +340,7 @@ export const EscenaLuz: React.FC<Props> = ({ scene }) => {
         rotate={-4}
       />
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="LA LUZ Y LAS TINIEBLAS" icon="sol" />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="LA LUZ Y LAS TINIEBLAS" icon="sol" />
     </Entrada>
   );
 };
@@ -356,7 +357,7 @@ export const EscenaCielo: React.FC<Props> = ({ scene }) => {
   const riseStart = B("b08").start - scene.start;
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div
         style={{
           position: "absolute",
@@ -446,7 +447,7 @@ export const EscenaCielo: React.FC<Props> = ({ scene }) => {
       {/* reflejos en el agua */}
       <Particulas t={t} count={18} y0={540} y1={720} speed={10} color="#C9F7FF" size={0.8} seed={8} opacity={0.6} />
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="AGUAS ARRIBA Y ABAJO" icon="ola" />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="AGUAS ARRIBA Y ABAJO" icon="ola" />
     </Entrada>
   );
 };
@@ -470,7 +471,7 @@ export const EscenaTierra: React.FC<Props> = ({ scene }) => {
   const montP2 = pop(frame, fps, Math.round((b9 + 2.8) * fps), 10);
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div
         style={{
           position: "absolute",
@@ -555,7 +556,8 @@ export const EscenaTierra: React.FC<Props> = ({ scene }) => {
         />
       ))}
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="LAS AGUAS SE RETIRAN" icon="ola" />
+      <PrimerPlano t={t} tipo="agua" opacity={0.6} />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="LAS AGUAS SE RETIRAN" icon="ola" />
     </Entrada>
   );
 };
@@ -598,7 +600,7 @@ export const EscenaPlantas: React.FC<Props> = ({ scene }) => {
   const zoom = 1 + 0.045 * clamp((t - scene.start) / scene.dur);
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div style={{ position: "absolute", inset: 0, transform: `scale(${zoom})`, transformOrigin: "50% 70%" }}>
         <div
           style={{
@@ -655,7 +657,8 @@ export const EscenaPlantas: React.FC<Props> = ({ scene }) => {
         <Particulas t={t} count={18} y0={300} y1={680} speed={12} color="#FFF3C4" size={0.9} seed={21} opacity={0.6} />
       </div>
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="HIERBA, FLORES Y FRUTOS" icon="hoja" />
+      <PrimerPlano t={t} tipo="flores" opacity={0.7} />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="HIERBA, FLORES Y FRUTOS" icon="hoja" />
     </Entrada>
   );
 };
@@ -674,7 +677,7 @@ export const EscenaLumbreras: React.FC<Props> = ({ scene }) => {
   const starsOn = clamp((t - b13 - 0.6) / 1.4);
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div
         style={{
           position: "absolute",
@@ -702,7 +705,8 @@ export const EscenaLumbreras: React.FC<Props> = ({ scene }) => {
 
       <Particulas t={t} count={20} y0={200} y1={600} speed={8} color="#FFE9A8" size={0.8} seed={23} opacity={0.5} />
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="SOL, LUNA Y ESTRELLAS" icon="estrella" />
+      <PrimerPlano t={t} tipo="noche" opacity={0.55} />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="SOL, LUNA Y ESTRELLAS" icon="estrella" />
     </Entrada>
   );
 };
@@ -726,7 +730,7 @@ export const EscenaPeces: React.FC<Props> = ({ scene }) => {
   const jumpY = 350 - Math.sin(Math.PI * jumpP) * 190;
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #2C8FE0 0%, #7ED7FF 40%, #BFF2FF 55%)" }} />
       <Resplandor x={640} y={90} r={380} color="#FFFFFF" opacity={0.5} />
       <Nube x={70} y={60} s={0.9} t={t} z={4} />
@@ -813,7 +817,8 @@ export const EscenaPeces: React.FC<Props> = ({ scene }) => {
       {/* destellos del agua */}
       <Particulas t={t} count={14} y0={326} y1={334} speed={0} color="#FFFFFF" size={0.9} seed={44} opacity={0.8} />
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="VIDA EN EL MAR Y EN EL CIELO" icon="pez" />
+      <PrimerPlano t={t} tipo="agua" opacity={0.7} />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="VIDA EN EL MAR Y EN EL CIELO" icon="pez" />
     </Entrada>
   );
 };
@@ -836,7 +841,7 @@ export const EscenaAnimales: React.FC<Props> = ({ scene }) => {
   ];
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div
         style={{
           position: "absolute",
@@ -875,7 +880,8 @@ export const EscenaAnimales: React.FC<Props> = ({ scene }) => {
 
       <Particulas t={t} count={14} y0={300} y1={600} speed={10} color="#FFF3C4" size={0.8} seed={26} opacity={0.45} />
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="SERES VIVIENTES DE TODA ESPECIE" icon="corazon" />
+      <PrimerPlano t={t} tipo="verde" opacity={0.65} />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="SERES VIVIENTES DE TODA ESPECIE" icon="corazon" />
     </Entrada>
   );
 };
@@ -898,7 +904,7 @@ export const EscenaHombre: React.FC<Props> = ({ scene }) => {
   const dustP = clamp((t - b21) / 2.2);
 
   return (
-    <Entrada frame={frame}>
+    <Entrada frame={frame} total={scene.dur * fps}>
       <div
         style={{
           position: "absolute",
@@ -1029,7 +1035,8 @@ export const EscenaHombre: React.FC<Props> = ({ scene }) => {
 
       <Particulas t={t} count={20} y0={300} y1={660} speed={10} color="#FFF3C4" size={0.8} seed={29} opacity={0.5} />
 
-      <Etiqueta dur={scene.dur} label={scene.label} sub="A IMAGEN Y SEMEJANZA" icon="corazon" />
+      <PrimerPlano t={t} tipo="flores" opacity={0.6} />
+      <Etiqueta dur={scene.dur} tag={scene.label} label="A IMAGEN Y SEMEJANZA" icon="corazon" />
     </Entrada>
   );
 };
@@ -1062,7 +1069,7 @@ export const EscenaFinal: React.FC<Props> = ({ scene }) => {
   ];
 
   return (
-    <Entrada frame={frame} scaleFrom={1.02}>
+    <Entrada frame={frame} total={scene.dur * fps} scaleFrom={1.02}>
       <div style={{ position: "absolute", inset: 0, transform: `scale(${zoom})`, transformOrigin: "50% 60%" }}>
         <div
           style={{
@@ -1098,6 +1105,7 @@ export const EscenaFinal: React.FC<Props> = ({ scene }) => {
         <Particulas t={t} count={20} y0={250} y1={670} speed={9} color="#FFF3C4" size={0.9} seed={31} opacity={0.6} />
       </div>
 
+      <PrimerPlano t={t} tipo="flores" opacity={0.5} z={38} />
       <Etiqueta dur={scene.dur} label="Y ERA BUENO" sub="GÉNESIS 1 · 31" icon="corazon" />
 
       {/* repaso */}
