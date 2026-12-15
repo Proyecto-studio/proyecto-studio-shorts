@@ -10,6 +10,7 @@ on:
         type: choice
         options:
           - enviar          # manda entrega/la-creacion.mp4 tal cual
+          - enviar-salto    # manda entrega/saltando.mp4 (clip de 8 s)
           - render-720      # re-renderiza en la nube (1280x720)
           - render-1080     # re-renderiza en la nube (1920x1080)
       telegram:
@@ -44,7 +45,11 @@ jobs:
         run: |
           MODO="${{ github.event.inputs.modo }}"
           if [ -z "$MODO" ]; then MODO="enviar"; fi
-          if [ "$MODO" = "enviar" ] && [ -f entrega/la-creacion.mp4 ]; then
+          if [ "$MODO" = "enviar-salto" ] && [ -f entrega/saltando.mp4 ]; then
+            echo "render=no" >> "$GITHUB_OUTPUT"
+            echo "archivo=entrega/saltando.mp4" >> "$GITHUB_OUTPUT"
+            echo "Se envía el clip de saltos."
+          elif [ "$MODO" = "enviar" ] && [ -f entrega/la-creacion.mp4 ]; then
             echo "render=no" >> "$GITHUB_OUTPUT"
             echo "archivo=entrega/la-creacion.mp4" >> "$GITHUB_OUTPUT"
             echo "Se envía el video ya renderizado del repositorio."
@@ -116,9 +121,18 @@ jobs:
           ARCHIVO="${{ steps.plan.outputs.archivo }}"
           TAMANO=$(stat -c%s "$ARCHIVO")
           CAPTION="La Creación · Génesis 1 — 3:00 · Proyecto Studio"
+          DURACION=180
+          POSTER="entrega/poster.jpg"
+          case "$ARCHIVO" in
+            *saltando*)
+              CAPTION="¡A saltar! · personajes estilo Board Kings · Proyecto Studio"
+              DURACION=8
+              POSTER="entrega/saltando_poster.jpg"
+              ;;
+          esac
           EXTRA=()
-          if [ -f entrega/poster.jpg ] && [ "$TAMANO" -lt 49000000 ]; then
-            EXTRA=(-F "thumbnail=@entrega/poster.jpg")
+          if [ -f "$POSTER" ] && [ "$TAMANO" -lt 49000000 ]; then
+            EXTRA=(-F "thumbnail=@${POSTER}")
           fi
 
           if [ "$TAMANO" -lt 49000000 ]; then
@@ -128,7 +142,7 @@ jobs:
               -F "video=@${ARCHIVO}" \
               -F "caption=${CAPTION}" \
               -F "supports_streaming=true" \
-              -F "duration=180" \
+              -F "duration=${DURACION}" \
               "${EXTRA[@]}" \
               -o respuesta.json
           else
