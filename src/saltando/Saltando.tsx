@@ -3,7 +3,7 @@ import { useCurrentFrame, useVideoConfig } from "remotion";
 import { rnd } from "../creacion/theme";
 import { Personaje } from "../creacion/Personajes";
 import { Leon, Oveja, Tortuga } from "../creacion/Animales";
-import { Arcoiris, Arbusto, Colina, Nube, Sol } from "../creacion/Escenario";
+import { Arcoiris, Arbusto, Colina, Flor, Nube, Sol } from "../creacion/Escenario";
 import { Grano, Particulas, Vineta } from "../creacion/Fx";
 
 /* ------------------------------------------------------------------ */
@@ -311,7 +311,11 @@ const personajes: Config[] = [
   { id: "tortuga", tipo: "tortuga", x: 1092, y: 700, s: 0.62, fase: 19, alto: 24, z: 34 },
 ];
 
-const dibujar = (c: Config) => {
+const dibujar = (c: Config, frame: number) => {
+  const { h } = calcularSalto(frame, c.fase, c.alto);
+  const aire = Math.max(0, Math.min(1, h / (c.alto * 0.8)));
+  const brazos = Math.min(1, Math.pow(aire, 0.55) * 1.3);
+  const boca = h > c.alto * 0.32;
   switch (c.tipo) {
     case "oveja":
       return <Oveja x={c.x} y={c.y} s={c.s} z={c.z} />;
@@ -329,6 +333,8 @@ const dibujar = (c: Config) => {
           sombra={false}
           mirar={c.mirar ?? 0}
           fase={0.2}
+          brazosArriba={brazos}
+          bocaAbierta={boca}
           accesorio={c.accesorio}
           colorAccesorio={c.colorAccesorio}
           piel={c.paleta?.piel}
@@ -403,6 +409,15 @@ export const Saltando: React.FC = () => {
         <Arbusto x={16} y={640} s={1.2} z={7} />
         <Arbusto x={1220} y={646} s={1.3} z={7} color="#2F8F46" />
 
+        {/* flores y matitas */}
+        <Flor x={120} y={596} s={0.7} color="#FF8FB1" z={7} />
+        <Flor x={268} y={610} s={0.55} color="#FFC53D" z={7} />
+        <Flor x={508} y={604} s={0.62} color="#FF8FB1" z={7} />
+        <Flor x={706} y={612} s={0.5} color="#8A6CFF" z={7} />
+        <Flor x={820} y={596} s={0.66} color="#FFC53D" z={7} />
+        <Flor x={1010} y={608} s={0.52} color="#FF8FB1" z={7} />
+        <Flor x={1160} y={598} s={0.6} color="#FFC53D" z={7} />
+
         {/* tablero */}
         <Casillas t={t} />
 
@@ -422,21 +437,21 @@ export const Saltando: React.FC = () => {
         {personajes.map((p) => (
           <React.Fragment key={p.id}>
             <EnSalto x={p.x} y={p.y} frame={frame} fase={p.fase} alto={p.alto} z={p.z}>
-              <div style={{ position: "absolute", inset: 0, zIndex: p.z }}>{dibujar(p)}</div>
+              <div style={{ position: "absolute", inset: 0, zIndex: p.z }}>{dibujar(p, frame)}</div>
             </EnSalto>
             <Polvo x={p.x} y={p.y} fase={p.fase} frame={frame} s={p.s} />
           </React.Fragment>
         ))}
 
         {/* monedas */}
-        <Moneda x={470} y={520} t={t} inicio={0.55} s={1.15} />
-        <Moneda x={780} y={512} t={t} inicio={1.35} s={1.1} />
-        <Moneda x={600} y={500} t={t} inicio={2.15} s={1} />
-        <Moneda x={900} y={524} t={t} inicio={3.0} s={1.15} />
-        <Moneda x={300} y={516} t={t} inicio={3.85} s={1.05} />
-        <Moneda x={700} y={504} t={t} inicio={4.65} s={1.1} />
-        <Moneda x={520} y={514} t={t} inicio={5.5} s={1.05} />
-        <Moneda x={860} y={510} t={t} inicio={6.35} s={1.1} />
+        <Moneda x={178} y={540} t={t} inicio={0.55} s={1.15} />
+        <Moneda x={486} y={534} t={t} inicio={1.35} s={1.1} />
+        <Moneda x={790} y={540} t={t} inicio={2.15} s={1.05} />
+        <Moneda x={1078} y={532} t={t} inicio={3.0} s={1.1} />
+        <Moneda x={250} y={544} t={t} inicio={3.85} s={1} />
+        <Moneda x={560} y={536} t={t} inicio={4.65} s={1.1} />
+        <Moneda x={880} y={542} t={t} inicio={5.5} s={1.05} />
+        <Moneda x={392} y={536} t={t} inicio={6.35} s={1.1} />
 
         {/* chispas y confeti */}
         <Particulas

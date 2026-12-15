@@ -24,6 +24,8 @@ export type PersonajeProps = {
   sombra?: boolean;
   accesorio?: "ninguno" | "gafas" | "gorra" | "sombrero" | "bigote" | "lazo";
   colorAccesorio?: string;
+  brazosArriba?: number;
+  bocaAbierta?: boolean;
 };
 
 export const Personaje: React.FC<PersonajeProps> = ({
@@ -44,6 +46,8 @@ export const Personaje: React.FC<PersonajeProps> = ({
   sombra = true,
   accesorio = "ninguno",
   colorAccesorio = "#2E2A33",
+  brazosArriba = 0,
+  bocaAbierta = false,
 }) => {
   const frame = useCurrentFrame();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -253,7 +257,12 @@ export const Personaje: React.FC<PersonajeProps> = ({
             />
 
             {/* boca pequeña */}
-            {hablando ? (
+            {bocaAbierta && !hablando ? (
+              <g>
+                <ellipse cx={160} cy={219} rx={12} ry={13} fill="#4A2318" />
+                <ellipse cx={160} cy={225} rx={8} ry={6} fill="#E9718B" opacity={0.9} />
+              </g>
+            ) : hablando ? (
               <ellipse cx={160} cy={218} rx={14} ry={4 + 9 * talk} fill="#4A2318" />
             ) : triste ? (
               <path
@@ -347,14 +356,20 @@ export const Personaje: React.FC<PersonajeProps> = ({
 
           {/* brazos con manoplas, delante del cuerpo */}
           <g
-            transform={`translate(${saludo ? 92 : 96} 274) rotate(${saludo ? -108 : 21 + swing} 0 0)`}
+            transform={`translate(${saludo ? 92 : 96} ${274 - 10 * brazosArriba}) rotate(${
+              saludo ? -108 : (21 + swing) * (1 - brazosArriba) + 115 * brazosArriba
+            } 0 0)`}
           >
             <rect x={-14} y={-8} width={28} height={64} rx={14} fill={piel} />
             <circle cx={0} cy={68} r={17} fill={piel} />
             <circle cx={-10} cy={60} r={8} fill={piel} />
             <circle cx={-6} cy={62} r={4.5} fill="#FFFFFF" opacity={0.18} />
           </g>
-          <g transform={`translate(224 274) rotate(${-21 - swing} 0 0)`}>
+          <g
+            transform={`translate(224 ${274 - 10 * brazosArriba}) rotate(${
+              (-21 - swing) * (1 - brazosArriba) - 115 * brazosArriba
+            } 0 0)`}
+          >
             <rect x={-14} y={-8} width={28} height={64} rx={14} fill={piel} />
             <circle cx={0} cy={68} r={17} fill={piel} />
             <circle cx={10} cy={60} r={8} fill={piel} />
