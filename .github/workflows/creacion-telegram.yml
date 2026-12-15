@@ -24,6 +24,9 @@ on:
     tags:
       - "creacion-*"
 
+permissions:
+  contents: write
+
 concurrency:
   group: creacion-telegram
   cancel-in-progress: false
@@ -90,6 +93,7 @@ jobs:
 
       - name: Publicar copia descargable
         if: steps.plan.outputs.render == 'yes'
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
