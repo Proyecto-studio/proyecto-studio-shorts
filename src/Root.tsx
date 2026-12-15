@@ -3,6 +3,7 @@ import { Video } from "./Video";
 import { VideoCartoon } from "./VideoCartoon";
 import { VideoStickman3D } from "./VideoStickman3D";
 import { LaCreacion } from "./creacion/LaCreacion";
+import { Saltando } from "./saltando/Saltando";
 import timeline from "./creacion/timeline.json";
 
 // Componente raíz de Remotion.
@@ -38,6 +39,16 @@ export const RootComponent = () => {
         fps={30}
         width={1080}
         height={1920}
+      />
+
+      {/* SALTANDO · personajes estilo Board Kings brincando (bucle 8 s) */}
+      <Composition
+        id="saltando"
+        component={Saltando}
+        durationInFrames={240}
+        fps={30}
+        width={1280}
+        height={720}
       />
 
       {/* LA CREACIÓN · Génesis 1 (3 minutos, 16:9) */}

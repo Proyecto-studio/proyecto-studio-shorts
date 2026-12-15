@@ -21,6 +21,9 @@ export type PersonajeProps = {
   fase?: number;
   opacidad?: number;
   triste?: boolean;
+  sombra?: boolean;
+  accesorio?: "ninguno" | "gafas" | "gorra" | "sombrero" | "bigote" | "lazo";
+  colorAccesorio?: string;
 };
 
 export const Personaje: React.FC<PersonajeProps> = ({
@@ -38,6 +41,9 @@ export const Personaje: React.FC<PersonajeProps> = ({
   fase = 0,
   opacidad = 1,
   triste = false,
+  sombra = true,
+  accesorio = "ninguno",
+  colorAccesorio = "#2E2A33",
 }) => {
   const frame = useCurrentFrame();
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -97,7 +103,9 @@ export const Personaje: React.FC<PersonajeProps> = ({
         </defs>
 
         {/* sombra en el suelo */}
-        <ellipse cx={160} cy={404} rx={94} ry={16} fill={`url(#sombra${uid})`} />
+        {sombra ? (
+          <ellipse cx={160} cy={404} rx={94} ry={16} fill={`url(#sombra${uid})`} />
+        ) : null}
 
         <g transform={`translate(0 ${bob + jump})`}>
           {/* pelo largo detrás (Eva) */}
@@ -280,6 +288,59 @@ export const Personaje: React.FC<PersonajeProps> = ({
                   />
                 ))}
                 <circle cx={0} cy={0} r={7} fill="#FFD34D" />
+              </g>
+            ) : null}
+            {/* accesorios estilo NPC */}
+            {accesorio === "gafas" ? (
+              <g stroke={colorAccesorio} strokeWidth={7} fill="none" strokeLinecap="round">
+                <circle cx={118} cy={168} r={41} />
+                <circle cx={202} cy={168} r={41} />
+                <path d="M159 168 Q160 162 161 168" />
+                <path d="M77 162 Q62 156 46 168" />
+                <path d="M243 162 Q258 156 274 168" />
+                <path d="M96 190 Q118 200 142 190" strokeWidth={4} opacity={0.35} />
+                <path d="M178 190 Q202 200 224 190" strokeWidth={4} opacity={0.35} />
+              </g>
+            ) : null}
+
+            {accesorio === "bigote" ? (
+              <g fill={colorAccesorio}>
+                <ellipse cx={143} cy={205} rx={19} ry={9} transform="rotate(-14 143 205)" />
+                <ellipse cx={177} cy={205} rx={19} ry={9} transform="rotate(14 177 205)" />
+              </g>
+            ) : null}
+
+            {accesorio === "gorra" ? (
+              <g>
+                <path d="M58 98 C58 42 104 10 160 10 C216 10 262 42 262 98 Z" fill={colorAccesorio} />
+                <path
+                  d="M58 98 C58 42 104 10 160 10 C216 10 262 42 262 98"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth={6}
+                  opacity={0.22}
+                />
+                <ellipse cx={160} cy={96} rx={126} ry={15} fill={colorAccesorio} />
+                <ellipse cx={160} cy={92} rx={126} ry={15} fill="#FFFFFF" opacity={0.12} />
+                <circle cx={160} cy={12} r={8} fill="#FFFFFF" opacity={0.3} />
+              </g>
+            ) : null}
+
+            {accesorio === "sombrero" ? (
+              <g>
+                <rect x={96} y={-78} width={128} height={132} rx={14} fill={colorAccesorio} />
+                <rect x={96} y={12} width={128} height={28} fill="#FF6B6B" />
+                <rect x={96} y={-78} width={128} height={26} rx={13} fill="#FFFFFF" opacity={0.16} />
+                <ellipse cx={160} cy={64} rx={126} ry={23} fill={colorAccesorio} />
+                <ellipse cx={160} cy={60} rx={126} ry={23} fill="#FFFFFF" opacity={0.12} />
+              </g>
+            ) : null}
+
+            {accesorio === "lazo" ? (
+              <g transform="translate(240 92)">
+                <path d="M0 0 L-30 -18 L-30 18 Z" fill={colorAccesorio} />
+                <path d="M0 0 L30 -18 L30 18 Z" fill={colorAccesorio} />
+                <circle r={9} fill="#FFFFFF" opacity={0.55} />
               </g>
             ) : null}
           </g>
