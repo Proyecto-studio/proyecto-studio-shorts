@@ -1,8 +1,8 @@
 import React from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import { rnd } from "../creacion/theme";
-import { Personaje } from "../creacion/Personajes";
-import { Leon, Oveja, Tortuga } from "../creacion/Animales";
+import { Npc, NpcTipo } from "./Npc";
+import { Leon, Oveja } from "../creacion/Animales";
 import { Arcoiris, Arbusto, Colina, Flor, Nube, Sol } from "../creacion/Escenario";
 import { Grano, Particulas, Vineta } from "../creacion/Fx";
 
@@ -250,65 +250,35 @@ const Casillas: React.FC<{ t: number }> = ({ t }) => {
 /* Reparto                                                             */
 /* ------------------------------------------------------------------ */
 
-type Accesorio = "ninguno" | "gafas" | "gorra" | "sombrero" | "bigote" | "lazo";
-
 type Config = {
   id: string;
-  tipo: "adam" | "eva" | "nino" | "oveja" | "leon" | "tortuga";
+  tipo: NpcTipo | "oveja" | "leon";
   x: number;
   y: number;
   s: number;
   fase: number;
   alto: number;
   z: number;
-  mirar?: -1 | 0 | 1;
-  accesorio?: Accesorio;
-  colorAccesorio?: string;
-  paleta?: { piel: string; tela: string; pelo: string };
+  guino?: boolean;
 };
 
 const personajes: Config[] = [
-  { id: "oveja", tipo: "oveja", x: 118, y: 580, s: 0.52, fase: 7, alto: 56, z: 12 },
-  { id: "leon", tipo: "leon", x: 1178, y: 574, s: 0.54, fase: 15, alto: 60, z: 12 },
+  { id: "oveja", tipo: "oveja", x: 96, y: 580, s: 0.5, fase: 7, alto: 56, z: 12 },
+  { id: "leon", tipo: "leon", x: 1208, y: 574, s: 0.52, fase: 15, alto: 60, z: 12 },
   {
-    id: "adam",
-    tipo: "adam",
-    x: 320,
-    y: 650,
-    s: 0.78,
+    id: "caballero",
+    tipo: "caballero",
+    x: 250,
+    y: 654,
+    s: 0.74,
     fase: 0,
-    alto: 108,
+    alto: 110,
     z: 30,
-    accesorio: "gafas",
-    colorAccesorio: "#2E2A33",
+    guino: true,
   },
-  {
-    id: "eva",
-    tipo: "eva",
-    x: 640,
-    y: 662,
-    s: 0.82,
-    fase: 9,
-    alto: 116,
-    z: 31,
-    accesorio: "lazo",
-    colorAccesorio: "#FF6FA5",
-    paleta: { piel: "#F8C9A5", tela: "#FFE3EC", pelo: "#6B3E22" },
-  },
-  {
-    id: "nino",
-    tipo: "nino",
-    x: 952,
-    y: 650,
-    s: 0.76,
-    fase: 4,
-    alto: 104,
-    z: 32,
-    accesorio: "gorra",
-    colorAccesorio: "#2D8CF0",
-    paleta: { piel: "#E8A87C", tela: "#BFE8FF", pelo: "#2E2A33" },
-  },
-  { id: "tortuga", tipo: "tortuga", x: 1092, y: 700, s: 0.62, fase: 19, alto: 24, z: 34 },
+  { id: "rey", tipo: "rey", x: 520, y: 662, s: 0.76, fase: 6, alto: 114, z: 31 },
+  { id: "vaquera", tipo: "vaquera", x: 790, y: 654, s: 0.75, fase: 12, alto: 112, z: 32 },
+  { id: "arbitro", tipo: "arbitro", x: 1060, y: 662, s: 0.73, fase: 18, alto: 108, z: 33 },
 ];
 
 const dibujar = (c: Config, frame: number) => {
@@ -316,30 +286,24 @@ const dibujar = (c: Config, frame: number) => {
   const aire = Math.max(0, Math.min(1, h / (c.alto * 0.8)));
   const brazos = Math.min(1, Math.pow(aire, 0.55) * 1.3);
   const boca = h > c.alto * 0.32;
+
   switch (c.tipo) {
     case "oveja":
       return <Oveja x={c.x} y={c.y} s={c.s} z={c.z} />;
     case "leon":
       return <Leon x={c.x} y={c.y} s={c.s} z={c.z} />;
-    case "tortuga":
-      return <Tortuga x={c.x} y={c.y} s={c.s} z={c.z} />;
     default:
       return (
-        <Personaje
+        <Npc
           x={c.x}
           y={c.y}
-          scale={c.s}
+          s={c.s}
           tipo={c.tipo}
-          sombra={false}
-          mirar={c.mirar ?? 0}
-          fase={0.2}
-          brazosArriba={brazos}
-          bocaAbierta={boca}
-          accesorio={c.accesorio}
-          colorAccesorio={c.colorAccesorio}
-          piel={c.paleta?.piel}
-          tela={c.paleta?.tela}
-          pelo={c.paleta?.pelo}
+          frame={frame}
+          fase={c.fase / CICLO}
+          brazos={brazos}
+          boca={boca}
+          guino={c.guino}
         />
       );
   }
@@ -444,14 +408,14 @@ export const Saltando: React.FC = () => {
         ))}
 
         {/* monedas */}
-        <Moneda x={178} y={540} t={t} inicio={0.55} s={1.15} />
-        <Moneda x={486} y={534} t={t} inicio={1.35} s={1.1} />
-        <Moneda x={790} y={540} t={t} inicio={2.15} s={1.05} />
-        <Moneda x={1078} y={532} t={t} inicio={3.0} s={1.1} />
-        <Moneda x={250} y={544} t={t} inicio={3.85} s={1} />
-        <Moneda x={560} y={536} t={t} inicio={4.65} s={1.1} />
-        <Moneda x={880} y={542} t={t} inicio={5.5} s={1.05} />
-        <Moneda x={392} y={536} t={t} inicio={6.35} s={1.1} />
+        <Moneda x={385} y={330} t={t} inicio={0.55} s={1.15} />
+        <Moneda x={655} y={326} t={t} inicio={1.35} s={1.1} />
+        <Moneda x={925} y={330} t={t} inicio={2.15} s={1.05} />
+        <Moneda x={1150} y={324} t={t} inicio={3.0} s={1.1} />
+        <Moneda x={385} y={332} t={t} inicio={3.85} s={1} />
+        <Moneda x={655} y={328} t={t} inicio={4.65} s={1.1} />
+        <Moneda x={925} y={332} t={t} inicio={5.5} s={1.05} />
+        <Moneda x={1150} y={328} t={t} inicio={6.35} s={1.1} />
 
         {/* chispas y confeti */}
         <Particulas
