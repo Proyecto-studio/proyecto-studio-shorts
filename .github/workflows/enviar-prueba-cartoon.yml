@@ -1,0 +1,45 @@
+name: Enviar prueba cartoon 2.5D a Telegram
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Enviar video y storyboard a Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BOT_TOKEN}" ] || [ -z "${CHAT_ID}" ]; then
+            echo "::error::Faltan los secretos TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID"
+            exit 1
+          fi
+          ls -lh entrega/prueba-hello-cartoon.mp4 entrega/prueba-hello-cartoon-storyboard.png
+          curl -sS --fail -o /tmp/tg-video.json -w "video: HTTP %{http_code}\n" \
+            -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+            -F "chat_id=${CHAT_ID}" \
+            -F "video=@entrega/prueba-hello-cartoon.mp4" \
+            -F "caption=Prueba del estilo cartoon (2.5D) - 6 s, sin voz"
+          curl -sS --fail -o /tmp/tg-photo.json -w "storyboard: HTTP %{http_code}\n" \
+            -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto" \
+            -F "chat_id=${CHAT_ID}" \
+            -F "photo=@entrega/prueba-hello-cartoon-storyboard.png" \
+            -F "caption=Storyboard de la prueba (2 paneles)"
+
+      - name: Guardar el video como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-hello-cartoon
+          path: |
+            entrega/prueba-hello-cartoon.mp4
+            entrega/prueba-hello-cartoon-storyboard.png
