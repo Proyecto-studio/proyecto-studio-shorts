@@ -1,0 +1,123 @@
+name: Enviar video a Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repositorio donde esta la Release (owner/repo)"
+        required: true
+        default: "Proyecto-studio/viral-claude-shorts"
+        type: string
+      tag:
+        description: "Etiqueta de la Release"
+        required: true
+        default: "pan-duro-v1"
+        type: string
+      caption:
+        description: "Texto que acompana al video"
+        required: false
+        default: "¿Por qué el pan de ayer quedó duro? 🍞"
+        type: string
+      duration:
+        description: "Duracion en segundos (opcional)"
+        required: false
+        default: "36"
+        type: string
+      storyboard:
+        description: "Enviar tambien el storyboard"
+        required: false
+        default: "si"
+        type: choice
+        options:
+          - "si"
+          - "no"
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar video y storyboard de la Release
+        env:
+          REPO: ${{ inputs.repo }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/entrega
+          base="https://github.com/${REPO}/releases/download/${TAG}"
+          curl -sSL --fail -o /tmp/entrega/final.mp4 "${base}/final.mp4"
+          curl -sSL --fail -o /tmp/entrega/storyboard.png "${base}/storyboard.png" || true
+          curl -sSL --fail -o /tmp/entrega/report.md "${base}/report.md" || true
+          ls -lh /tmp/entrega
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of default=nw=1 /tmp/entrega/final.mp4 || true
+
+      - name: Enviar video a Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CAPTION: ${{ inputs.caption }}
+          DURACION: ${{ inputs.duration }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BOT_TOKEN}" ] || [ -z "${CHAT_ID}" ]; then
+            echo "::error::Faltan los secretos TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID"
+            exit 1
+          fi
+          TAMANO=$(stat -c%s /tmp/entrega/final.mp4)
+          if [ "$TAMANO" -lt 49000000 ]; then
+            echo "Enviando video ($TAMANO bytes)..."
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendVideo" \
+              -F "chat_id=${CHAT_ID}" \
+              -F "video=@/tmp/entrega/final.mp4" \
+              -F "caption=${CAPTION}" \
+              -F "supports_streaming=true" \
+              -F "duration=${DURACION}" \
+              -o /tmp/tg-video.json
+            cat /tmp/tg-video.json; echo
+            grep -q '"ok":true' /tmp/tg-video.json
+          else
+            echo "Archivo grande ($TAMANO bytes): enviando como documento..."
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
+              -F "chat_id=${CHAT_ID}" \
+              -F "document=@/tmp/entrega/final.mp4" \
+              -F "caption=${CAPTION}" \
+              -o /tmp/tg-video.json
+            cat /tmp/tg-video.json; echo
+            grep -q '"ok":true' /tmp/tg-video.json
+          fi
+          if [ -f /tmp/entrega/report.md ]; then
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
+              -F "chat_id=${CHAT_ID}" \
+              -F "document=@/tmp/entrega/report.md" \
+              -F "caption=Informe de calidad del video" \
+              -o /tmp/tg-doc.json || true
+          fi
+
+      - name: Enviar storyboard a Telegram
+        if: inputs.storyboard == 'si'
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -f /tmp/entrega/storyboard.png ]; then
+            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto" \
+              -F "chat_id=${CHAT_ID}" \
+              -F "photo=@/tmp/entrega/storyboard.png" \
+              -F "caption=Storyboard: 9 escenas" \
+              -o /tmp/tg-photo.json
+            cat /tmp/tg-photo.json; echo
+            grep -q '"ok":true' /tmp/tg-photo.json
+          fi
+
+      - name: Guardar copia como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ inputs.tag }}
+          path: /tmp/entrega/
+          if-no-files-found: warn
+          retention-days: 14
