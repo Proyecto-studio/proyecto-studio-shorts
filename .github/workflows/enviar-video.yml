@@ -11,26 +11,18 @@ on:
       tag:
         description: "Etiqueta de la Release"
         required: true
-        default: "pan-duro-v1"
+        default: "nadie-me-recuerda-v1"
         type: string
       caption:
         description: "Texto que acompana al video"
         required: false
-        default: "¿Por qué el pan de ayer quedó duro? 🍞"
+        default: "Nadie me recuerda 😨 ¿Quién soy? — Parte 1"
         type: string
       duration:
         description: "Duracion en segundos (opcional)"
         required: false
-        default: "36"
+        default: "73"
         type: string
-      storyboard:
-        description: "Enviar tambien el storyboard"
-        required: false
-        default: "si"
-        type: choice
-        options:
-          - "si"
-          - "no"
 
 permissions:
   contents: read
@@ -40,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Descargar video y storyboard de la Release
+      - name: Descargar video de la Release
         env:
           REPO: ${{ inputs.repo }}
           TAG: ${{ inputs.tag }}
@@ -49,12 +41,10 @@ jobs:
           mkdir -p /tmp/entrega
           base="https://github.com/${REPO}/releases/download/${TAG}"
           curl -sSL --fail -o /tmp/entrega/final.mp4 "${base}/final.mp4"
-          curl -sSL --fail -o /tmp/entrega/storyboard.png "${base}/storyboard.png" || true
-          curl -sSL --fail -o /tmp/entrega/report.md "${base}/report.md" || true
           ls -lh /tmp/entrega
           ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height -of default=nw=1 /tmp/entrega/final.mp4 || true
 
-      - name: Enviar video a Telegram
+      - name: Enviar SOLO el video a Telegram
         env:
           BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -76,7 +66,7 @@ jobs:
               -F "supports_streaming=true" \
               -F "duration=${DURACION}" \
               -o /tmp/tg-video.json
-            cat /tmp/tg-video.json; echo
+            cat /tmp/tg-video.json | sed 's/"file_id":"[^"]*"/"file_id":"..."/g'; echo
             grep -q '"ok":true' /tmp/tg-video.json
           else
             echo "Archivo grande ($TAMANO bytes): enviando como documento..."
@@ -85,32 +75,8 @@ jobs:
               -F "document=@/tmp/entrega/final.mp4" \
               -F "caption=${CAPTION}" \
               -o /tmp/tg-video.json
-            cat /tmp/tg-video.json; echo
+            cat /tmp/tg-video.json | sed 's/"file_id":"[^"]*"/"file_id":"..."/g'; echo
             grep -q '"ok":true' /tmp/tg-video.json
-          fi
-          if [ -f /tmp/entrega/report.md ]; then
-            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendDocument" \
-              -F "chat_id=${CHAT_ID}" \
-              -F "document=@/tmp/entrega/report.md" \
-              -F "caption=Informe de calidad del video" \
-              -o /tmp/tg-doc.json || true
-          fi
-
-      - name: Enviar storyboard a Telegram
-        if: inputs.storyboard == 'si'
-        env:
-          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          set -euo pipefail
-          if [ -f /tmp/entrega/storyboard.png ]; then
-            curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto" \
-              -F "chat_id=${CHAT_ID}" \
-              -F "photo=@/tmp/entrega/storyboard.png" \
-              -F "caption=Storyboard: 9 escenas" \
-              -o /tmp/tg-photo.json
-            cat /tmp/tg-photo.json; echo
-            grep -q '"ok":true' /tmp/tg-photo.json
           fi
 
       - name: Guardar copia como artefacto
