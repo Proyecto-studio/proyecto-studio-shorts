@@ -1,0 +1,151 @@
+name: Enviar fotos a Telegram
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repositorio donde estan las imagenes (owner/repo)"
+        required: true
+        default: "Proyecto-studio/viral-claude-shorts"
+        type: string
+      ref:
+        description: "Rama o commit"
+        required: true
+        default: "main"
+        type: string
+      carpeta:
+        description: "Carpeta dentro del repositorio"
+        required: true
+        default: "stickman-video-director/storyboards"
+        type: string
+      archivos:
+        description: "Nombres de archivo separados por coma (maximo 10)"
+        required: true
+        default: "00-vista-general-25-estilos.jpg,A1-classic-black-y-white.jpg,A3-prehistoric-cave.jpg,A6-amber-noir.jpg,A10-paper-stop-motion.jpg,B1-minimal-line-art.jpg,B3-retro-tv.jpg,B7-pixel-theater.jpg,B11-prueba-motor-gratis.jpg,B13-prueba-motor-gratis.jpg"
+        type: string
+      leyendas:
+        description: "Leyenda de cada foto separadas por ;; (opcional)"
+        required: false
+        default: "Vista general: los 25 estilos de Stickman Video Director;;A1 · Clásico blanco y negro (Motor A: IA de video);;A3 · Cueva prehistórica (Motor A);;A6 · Noir ámbar (Motor A);;A10 · Stop motion de papel (Motor A);;B1 · Línea mínima (Motor B: render local);;B3 · Televisión retro (Motor B);;B7 · Teatro pixel (Motor B);;B11 · Prueba real del motor gratuito: «Two Coins» (vertical 9:16);;B13 · Prueba real del motor gratuito: «El rey firmó un decreto» (5 s)"
+        type: string
+      mensaje:
+        description: "Texto que se envia antes del album"
+        required: false
+        default: "🎬 Revisé el repo doorlessai/stickman-video-director (MIT, gratis). Te mando 10 fotos: la vista general de sus 25 estilos, 8 storyboards de ejemplo y 2 pruebas reales de su motor gratuito. Coste de estos storyboards: $0, sin APIs de pago."
+        type: string
+      enlace:
+        description: "Enlace que se agrega al final del mensaje"
+        required: false
+        default: "https://github.com/Proyecto-studio/viral-claude-shorts/tree/main/stickman-video-director"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  enviar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar fotos del repositorio
+        env:
+          REPO: ${{ inputs.repo }}
+          REF: ${{ inputs.ref }}
+          CARPETA: ${{ inputs.carpeta }}
+          ARCHIVOS: ${{ inputs.archivos }}
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/fotos && mkdir -p /tmp/fotos
+          IFS=',' read -r -a LISTA <<< "${ARCHIVOS}"
+          if [ "${#LISTA[@]}" -gt 10 ]; then
+            echo "::error::Telegram acepta maximo 10 fotos por album"
+            exit 1
+          fi
+          n=0
+          for nombre in "${LISTA[@]}"; do
+            nombre="$(echo "$nombre" | xargs)"
+            if [ -z "$nombre" ]; then continue; fi
+            n=$((n+1))
+            destino=$(printf "/tmp/fotos/%02d.jpg" "$n")
+            url="https://raw.githubusercontent.com/${REPO}/${REF}/${CARPETA}/${nombre}"
+            echo "Descargando $url"
+            curl -sSL --fail -o "$destino" "$url"
+            ls -lh "$destino"
+          done
+          if [ "$n" -eq 0 ]; then
+            echo "::error::No se indico ninguna foto"
+            exit 1
+          fi
+          echo "Fotos descargadas: $n"
+
+      - name: Enviar SOLO las fotos a Telegram
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          LEYENDAS: ${{ inputs.leyendas }}
+          MENSAJE: ${{ inputs.mensaje }}
+          ENLACE: ${{ inputs.enlace }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BOT_TOKEN}" ] || [ -z "${CHAT_ID}" ]; then
+            echo "::error::Faltan los secretos TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID"
+            exit 1
+          fi
+          texto="${MENSAJE}"
+          if [ -n "${ENLACE}" ]; then
+            texto="${texto}"$'\n\n'"${ENLACE}"
+          fi
+          echo "Enviando mensaje de texto..."
+          curl -sS --fail -X POST "https://api.telegram.org/bot${BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${CHAT_ID}" \
+            --data-urlencode "text=${texto}" \
+            -o /tmp/tg-texto.json
+          sed 's/"file_id":"[^"]*"/"file_id":"..."/g' /tmp/tg-texto.json; echo
+          grep -q '"ok":true' /tmp/tg-texto.json
+          echo "Enviando album de fotos..."
+          python3 - <<'PY'
+          import glob, json, os, subprocess, sys
+          token = os.environ["BOT_TOKEN"]
+          chat = os.environ["CHAT_ID"]
+          fotos = sorted(glob.glob("/tmp/fotos/*.jpg"))
+          caps = [c.strip() for c in os.environ.get("LEYENDAS", "").split(";;")]
+          args = ["curl", "-sS", "--fail", "-X", "POST",
+                  f"https://api.telegram.org/bot{token}/sendMediaGroup",
+                  "-F", f"chat_id={chat}"]
+          media = []
+          for i, f in enumerate(fotos, 1):
+              item = {"type": "photo", "media": f"attach://foto{i}"}
+              if i <= len(caps) and caps[i - 1]:
+                  item["caption"] = caps[i - 1][:900]
+              media.append(item)
+              args += ["-F", f"foto{i}=@{f};type=image/jpeg"]
+          with open("/tmp/media.json", "w", encoding="utf-8") as fh:
+              json.dump(media, fh, ensure_ascii=False)
+          args += ["-F", "media=</tmp/media.json", "-o", "/tmp/tg-fotos.json"]
+          r = subprocess.run(args)
+          if r.returncode != 0:
+              print("curl fallo con codigo", r.returncode)
+              sys.exit(r.returncode)
+          raw = open("/tmp/tg-fotos.json", encoding="utf-8").read()
+          try:
+              data = json.loads(raw)
+          except Exception:
+              print(raw[:2000])
+              sys.exit(1)
+          if not data.get("ok"):
+              print(json.dumps(data, ensure_ascii=False)[:2000])
+              sys.exit(1)
+          res = data.get("result", [])
+          print("ok: True | fotos enviadas:", len(res))
+          for m in res:
+              print("  message_id", m.get("message_id"), "| caption:", (m.get("caption") or "")[:90])
+          PY
+
+      - name: Guardar copia como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fotos-telegram
+          path: /tmp/fotos/
+          if-no-files-found: warn
+          retention-days: 14
