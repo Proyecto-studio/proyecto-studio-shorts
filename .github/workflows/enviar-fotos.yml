@@ -109,6 +109,30 @@ jobs:
           chat = os.environ["CHAT_ID"]
           fotos = sorted(glob.glob("/tmp/fotos/*.jpg"))
           caps = [c.strip() for c in os.environ.get("LEYENDAS", "").split(";;")]
+          if len(fotos) == 1:
+              cap = caps[0] if caps and caps[0] else ""
+              cargs = ["curl", "-sS", "--fail", "-X", "POST",
+                       f"https://api.telegram.org/bot{token}/sendPhoto",
+                       "-F", f"chat_id={chat}",
+                       "-F", f"photo=@{fotos[0]};type=image/jpeg",
+                       "-o", "/tmp/tg-fotos.json"]
+              if cap:
+                  cargs += ["-F", f"caption={cap[:1000]}"]
+              r = subprocess.run(cargs)
+              if r.returncode != 0:
+                  print("curl fallo con codigo", r.returncode)
+                  sys.exit(r.returncode)
+              raw = open("/tmp/tg-fotos.json", encoding="utf-8").read()
+              try:
+                  data = json.loads(raw)
+              except Exception:
+                  print(raw[:2000])
+                  sys.exit(1)
+              if not data.get("ok"):
+                  print(json.dumps(data, ensure_ascii=False)[:2000])
+                  sys.exit(1)
+              print("ok: True | 1 foto enviada | message_id", data.get("result", {}).get("message_id"))
+              sys.exit(0)
           args = ["curl", "-sS", "--fail", "-X", "POST",
                   f"https://api.telegram.org/bot{token}/sendMediaGroup",
                   "-F", f"chat_id={chat}"]
